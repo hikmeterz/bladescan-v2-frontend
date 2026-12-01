@@ -3,16 +3,16 @@
 // hollow root, shear webs and spar cap inside, adhesive line along the trailing
 // edge. The blade lies horizontally (root left) so it fits a low panel; the
 // camera looks down into a window cut into the upper skin over the inspected
-// cavity (leading or trailing edge). The window and a location pin follow the
-// robot along the span.
+// cavity (leading edge, middle between the shear webs, or trailing edge). The
+// window and a location pin follow the robot along the span.
 // The blade runs along +x from the root (x=0) to the tip (x=LEN); chord along z
 // (leading edge at -z), thickness along y.
 // Returns null when WebGL or three.js is unavailable (the caller then draws 2D).
 const LEN = 10;
 const ROOT_R = 0.40, WALL = 0.045;
 const WEB_FRONT = 0.24, WEB_REAR = 0.52;            // shear webs, fraction of chord
-const CAVITY = { L: [0.03, WEB_FRONT - 0.015], T: [WEB_REAR + 0.015, 0.90] };
-const PATH_XC = { L: 0.15, T: 0.68 };
+const CAVITY = { L: [0.03, WEB_FRONT - 0.015], M: [WEB_FRONT + 0.015, WEB_REAR - 0.015], T: [WEB_REAR + 0.015, 0.90] };
+const PATH_XC = { L: 0.15, M: (WEB_FRONT + WEB_REAR) / 2, T: 0.68 };
 const S_START = 0.12, S_END = 0.95;                  // robot travel along the span
 const WINDOW = 0.16;                                // half width of the cut, fraction of span
 
@@ -198,7 +198,8 @@ export function createBlade3D(host) {
   function placeCamera(section) {
     // Looking down into the cut from the side of the inspected edge, so that
     // cavity is on the near side; for the leading edge the blade is mirrored so
-    // the root stays on the left.
+    // the root stays on the left. The middle cavity is seen from the leading-edge
+    // side too: the cut spans all three cavities, so it is in full view.
     const side = section === 'T' ? 1 : -1;
     scene.scale.z = side;
     camera.position.set(LEN * 0.5, 7.4, 4.6);

@@ -81,13 +81,14 @@ button:disabled{cursor:not-allowed}
 
 /* center column */
 .center{display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0;max-width:640px;width:100%;justify-self:center}
-.inspection-actions{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}
+.inspection-actions{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr;gap:10px}
 .action{height:46px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font-size:14px;font-weight:600}
 .action:hover:not(:disabled){filter:brightness(1.15)}
 .action:disabled{opacity:.4}
 .action.cancel{background:var(--danger-bg);border-color:#6b3a3a;color:#ffd7d2}
 .action.photo{background:#176b68;border-color:#2a8f8a;color:#fff}
 .action.finish{background:#1f7a60;border-color:#3fb08c;color:#effff8}
+.action.tag{background:#3a3220;border-color:#8a6d2a;color:#ffe6a8}
 .status-row{display:flex;gap:10px}
 .status-chip{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden}
 .status-chip:hover{border-color:var(--line-2)}
@@ -123,10 +124,18 @@ dialog::backdrop{background:#041017a6;backdrop-filter:blur(3px)}
 .hardware-node input{appearance:none;margin:0;width:14px;height:14px;border:1px solid #9fb2ba;border-radius:4px;display:grid;place-items:center;flex:none}
 .hardware-node input:checked{background:#2fb58c;border-color:#2fb58c}
 .hardware-node input:checked::after{content:'✓';font-size:11px;font-weight:800;color:#fff}
-.hardware-node[data-state="error"]{color:#7d939b}
-.readings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0;padding-top:14px;border-top:1px solid #e3ebee}
+.hardware-node[data-state="error"]{color:#b42318}
+.hardware-node[data-state="error"] input{border-color:#df827b;background:#fff0ef}
+/* Not fitted on this robot (second robot's devices): faded, not an error. */
+.hardware-node[data-state="unused"]{color:#7d939b;opacity:.45}
+.hardware-node[data-state="unused"] input{border-style:dashed}
+/* 3 columns x 2 rows; Lights ("L1 10 · L2 10 · L3 10 · L4 10") takes two columns so the dialog never scrolls sideways */
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin:0;padding-top:14px;border-top:1px solid #e3ebee}
+.readings>div{min-width:0}
+.readings>.wide{grid-column:span 2}
 .readings dt{font-size:11px;color:#69818a;margin-bottom:4px}
-.readings dd{margin:0;font-size:15px;font-weight:600;white-space:nowrap}
+.readings dd{margin:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readings>.wide dd{white-space:normal;overflow:visible}
 
 /* ---------- responsive ---------- */
 @media (min-width:1600px){:root{--side:340px;--stick:170px;--knob:64px;--slider-h:112px}.action{height:50px;font-size:15px}}
@@ -146,9 +155,9 @@ dialog::backdrop{background:#041017a6;backdrop-filter:blur(3px)}
 .blade-title b{color:var(--text);font-weight:600}
 .blade-airfoil{width:52px;height:18px}
 .blade-airfoil .af-outline{fill:none;stroke:var(--line-2);stroke-width:1.2}
-.blade-airfoil .af-l,.blade-airfoil .af-t{fill:transparent}
+.blade-airfoil .af-l,.blade-airfoil .af-m,.blade-airfoil .af-t{fill:transparent}
 .blade-airfoil .af-spar{stroke:#3c5560;stroke-width:1.2;stroke-dasharray:2 2}
-.blade-view[data-section="L"] .af-l,.blade-view[data-section="T"] .af-t{fill:rgba(61,220,151,.45)}
+.blade-view[data-section="L"] .af-l,.blade-view[data-section="M"] .af-m,.blade-view[data-section="T"] .af-t{fill:rgba(61,220,151,.45)}
 .blade-distance b{color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums}
 .blade-distance small{font-size:11px;color:var(--muted)}
 .blade-svg{flex:1;width:100%;min-height:60px;display:block}
@@ -159,7 +168,7 @@ dialog::backdrop{background:#041017a6;backdrop-filter:blur(3px)}
 .blade-root{fill:#16252b;stroke:var(--line-2)}
 .blade-end,.blade-edge-label,.blade-ticks text{fill:var(--muted);font-size:9px;font-family:inherit}
 .blade-edge-label{fill:var(--faint);font-size:8.5px;letter-spacing:.04em;text-transform:uppercase}
-.blade-view[data-section="L"] .blade-edge-label:nth-of-type(3),.blade-view[data-section="T"] .blade-edge-label:nth-of-type(4){fill:var(--accent)}
+.blade-view[data-section="L"] .blade-edge-label[data-section="L"],.blade-view[data-section="M"] .blade-edge-label[data-section="M"],.blade-view[data-section="T"] .blade-edge-label[data-section="T"]{fill:var(--accent)}
 .blade-ticks line{stroke:var(--faint)}
 .blade-travel{fill:rgba(61,220,151,.55);transition:width .6s ease,y .3s}
 .blade-robot{transition:transform .6s ease}
@@ -191,3 +200,36 @@ dialog::backdrop{background:#041017a6;backdrop-filter:blur(3px)}
 }
 .blade-view{flex:none;height:clamp(100px,16vh,170px);min-height:0;padding:clamp(5px,.8vh,8px) clamp(8px,1vw,12px) clamp(3px,.6vh,6px)}
 /* end fluid control deck */
+
+/* ---------- drive focus (inspection/focus.js) ----------
+   The deck folds away and the live view fills the screen; the joystick, speed
+   slider and photo button float over the video in translucent panels. Touch
+   targets are sized for a tablet. */
+.deck{position:relative;z-index:2}
+.deck-toggle{position:absolute;top:-34px;left:50%;transform:translateX(-50%);height:34px;padding:0 18px;border-radius:12px 12px 0 0;
+  border:1px solid var(--line);border-bottom:0;background:var(--deck);color:#cfdde2;font-size:12px;font-weight:600;white-space:nowrap}
+.deck-toggle:hover{color:var(--text)}
+.console.drive-focus{grid-template-rows:var(--bar) minmax(0,1fr) 0}
+.console.drive-focus .deck{display:none}
+
+.focus-hud{position:absolute;inset:0;z-index:2;pointer-events:none;
+  --pad:max(14px,env(safe-area-inset-bottom));--stick:clamp(140px,26vh,200px);--knob:clamp(54px,9.5vh,76px);--slider-h:clamp(96px,19vh,150px)}
+.focus-hud>*{pointer-events:auto;position:absolute;bottom:var(--pad);border-radius:18px;background:#0b1215b8;border:1px solid #2d454fb0;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 24px #0007}
+.focus-drive{right:16px;display:flex;align-items:flex-end;gap:16px;padding:12px 16px;user-select:none;-webkit-user-select:none}
+.focus-info{left:16px;display:flex;flex-direction:column;gap:10px;padding:12px;width:clamp(200px,24vw,260px)}
+.focus-hud[data-side="left"] .focus-drive{right:auto;left:16px}
+.focus-hud[data-side="left"] .focus-info{left:auto;right:16px}
+.focus-status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.focus-status #focus-state{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.focus-status strong{margin-left:auto;color:var(--accent);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.focus-status .sep{width:1px;height:16px;background:var(--line-2);flex:none}
+.focus-photo{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.focus-photo:empty{display:none}
+body.drive-back .focus-photo #photo-button,body.drive-back .focus-photo #tag-button{display:none}
+.focus-photo .action{width:100%;height:52px;font-size:15px}
+.focus-buttons{display:flex;gap:8px}
+.focus-button{flex:1;height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:#cfdde2;font-size:13px;font-weight:600}
+.focus-button#focus-swap{flex:0 0 52px;font-size:18px}
+.focus-button:hover{color:var(--text)}
+@media (max-width:860px){.focus-info{width:min(220px,40vw)}}

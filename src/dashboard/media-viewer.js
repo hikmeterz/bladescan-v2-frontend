@@ -13,9 +13,14 @@ function ensureStyle() {
   const style = document.createElement('style');
   style.id = 'media-viewer-style';
   style.textContent = `
-  #media-viewer{width:min(1280px,96vw);max-width:96vw;max-height:94vh;padding:0;border:0;border-radius:14px;background:#0f1720;color:#e6edf3;overflow:hidden}
+  #media-viewer{width:min(1280px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;padding:0;border:0;border-radius:14px;background:#0f1720;color:#e6edf3;overflow:hidden}
+  /* Column layout: the stage shrinks so head, strip and foot always fit on short
+     (laptop) screens; otherwise the video's own controls ended up below the screen. */
+  #media-viewer[open]{display:flex;flex-direction:column}
+  #media-viewer .mv-head,#media-viewer .mv-strip,#media-viewer .mv-foot{flex:none}
   #media-viewer::backdrop{background:#0b1218d9}
   #media-viewer .mv-head{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #1f2b36}
+  #media-viewer .mv-full{font-size:15px;padding:4px 10px;line-height:1.3;white-space:nowrap}
   #media-viewer .mv-title{flex:1;min-width:0}
   #media-viewer .mv-title h3{margin:0;font-size:15px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #media-viewer .mv-title small{color:#93a4b4;font-size:12px}
@@ -23,7 +28,8 @@ function ensureStyle() {
   #media-viewer button{background:#1c2833;border:1px solid #2c3b48;color:#e6edf3}
   #media-viewer button:hover{background:#263544}
   #media-viewer .mv-close{font-size:20px;padding:2px 11px;line-height:1.3}
-  #media-viewer .mv-stage{position:relative;display:grid;place-items:center;height:min(66vh,620px);background:#000;overflow:hidden}
+  #media-viewer .mv-stage{position:relative;display:grid;place-items:center;height:min(66vh,620px);flex:1 1 auto;min-height:160px;background:#000;overflow:hidden}
+  #media-viewer .mv-stage:fullscreen{width:100vw;height:100vh}
   #media-viewer .mv-stage img,#media-viewer .mv-stage video{max-width:100%;max-height:100%;display:block}
   #media-viewer .mv-photo{cursor:zoom-in;transition:transform .2s ease}
   #media-viewer .mv-photo.zoomed{cursor:zoom-out;transform:scale(2.4)}
@@ -61,7 +67,10 @@ export function openViewer(items, start = 0) {
     dialog = document.createElement('dialog');
     dialog.id = 'media-viewer';
     dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => dialog.querySelector('video')?.pause());
+    dialog.addEventListener('close', () => {
+      dialog.querySelector('video')?.pause();
+      if (document.fullscreenElement && dialog.contains(document.fullscreenElement)) document.exitFullscreen().catch(() => {});
+    });
     document.body.append(dialog);
   }
   let index = Math.min(Math.max(start, 0), items.length - 1);
@@ -72,10 +81,22 @@ export function openViewer(items, start = 0) {
   const close = node('button', '×', 'mv-close');
   close.setAttribute('aria-label', 'Close');
   close.addEventListener('click', () => dialog.close());
-  const head = node('div', undefined, 'mv-head');
-  head.append(heading, count, close);
-
   const stage = node('div', undefined, 'mv-stage');
+
+  // Fullscreen from the header, so it is reachable on any screen size (the
+  // video's own fullscreen button sits at its bottom edge). Esc leaves it.
+  const full = node('button', '⛶ Fullscreen', 'mv-full');
+  full.type = 'button';
+  full.setAttribute('aria-label', 'Show fullscreen');
+  full.hidden = !document.fullscreenEnabled;
+  full.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await stage.requestFullscreen();
+    } catch {}
+  });
+  const head = node('div', undefined, 'mv-head');
+  head.append(heading, count, full, close);
   const prev = node('button', '‹', 'mv-nav mv-prev'), next = node('button', '›', 'mv-nav mv-next');
   prev.setAttribute('aria-label', 'Previous');
   next.setAttribute('aria-label', 'Next');

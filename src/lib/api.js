@@ -69,6 +69,8 @@ export const api = {
   getCurrentInspection: () => request('/api/inspections/current'),
   capturePhoto: (requestId, photoId) =>
     request(inspectionPath(requestId) + '/photo', { method: 'POST', body: { request_id: photoId } }),
+  tagInspection: (requestId, tagId) =>
+    request(inspectionPath(requestId) + '/tag', { method: 'POST', body: { tag_id: tagId }, timeoutMs: 6000 }),
   finishInspection: requestId => request(inspectionPath(requestId) + '/finish', { method: 'POST', body: {} }),
   cancelInspection: requestId => request(inspectionPath(requestId) + '/cancel', { method: 'POST', body: {} }),
 };

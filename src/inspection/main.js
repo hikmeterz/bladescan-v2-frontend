@@ -8,6 +8,7 @@ import { mountCommands } from './commands.js';
 import { mountControls } from './controls.js';
 import { startHardwareStatus } from './hardware.js';
 import { mountDriveBack } from './driveback.js';
+import { mountDriveFocus } from './focus.js';
 
 // Live inspection screen entry point: wires the session poll to the view,
 // teleop, preview, commands and deck controls.
@@ -17,11 +18,13 @@ const dialog = $('inspection-dialog');
 const preview = createPreview(session);
 const view = createView({ session, dialog, preview });
 const teleop = createTeleop({ session, isBlocked: () => dialog.open, getSource: () => preview.source() });
-const refresh = () => { view.render(); teleop.syncUi(); };
+let focus = null;
+const refresh = () => { view.render(); teleop.syncUi(); focus?.render(); };
 
 mountCommands({ session, teleop, refresh });
 mountControls(session);
 mountDriveBack({ session, teleop, preview });
+focus = mountDriveFocus({ teleop });
 const stopHardware = startHardwareStatus();
 
 // Inspection information dialog: driving stops while it is open.

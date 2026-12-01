@@ -1,15 +1,16 @@
 // Blade view on the inspection screen: where the robot is inside the blade.
 //
 // The blade is drawn from root (left) to tip (right) and split along its length
-// into the leading-edge and trailing-edge cavities; the inspected one (section
-// L or T) is highlighted and the robot moves along it with the odometry
-// distance. The blade length is not known, so unless a length is given the
-// scale grows with the distance travelled and no percentage is shown.
+// by the two shear webs into three cavities: leading edge (L), middle (M,
+// between the webs) and trailing edge (T). The inspected one is highlighted and
+// the robot moves along it with the odometry distance. The blade length is not
+// known, so unless a length is given the scale grows with the distance
+// travelled and no percentage is shown.
 import { createBlade3D } from './blade-view-3d.js';
+import { SECTION_LABELS as SECTIONS } from '../lib/format.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const W = 560, H = 132, X0 = 46, X1 = 540, MID = 58;
-const SECTIONS = { L: 'Leading edge', T: 'Trailing edge' };
 
 const el = (tag, attrs = {}, parent) => {
   const n = document.createElementNS(NS, tag);
@@ -28,8 +29,15 @@ function halfChord(t) {
 // The leading edge is straighter than the trailing edge (as on a real blade).
 const lead = t => MID - halfChord(t) * 0.8;
 const trail = t => MID + halfChord(t) * 1.2;
-const spar = t => MID + (t < 0.06 ? 0 : halfChord(t) * 0.05);
+// Shear webs at 24 % and 52 % of the chord (as in the 3D view); they meet at the root.
+const chordAt = xc => t => MID + (t < 0.06 ? 0 : halfChord(t) * (2 * xc - 0.8));
+const webFront = chordAt(0.24), webRear = chordAt(0.52);
 const x = t => X0 + t * (X1 - X0);
+const line = (f, from = 0.06, to = 0.985) => `M${x(from)},${f(from)} ` + Array.from({ length: 41 }, (_, i) => {
+  const t = from + (to - from) * i / 40; return `L${x(t).toFixed(1)},${f(t).toFixed(1)}`;
+}).join(' ');
+// Robot track along the middle of each cavity.
+const TRACK = { L: t => (lead(t) + webFront(t)) / 2, M: t => (webFront(t) + webRear(t)) / 2, T: t => (webRear(t) + trail(t)) / 2 };
 
 function path(top, bottom, from = 0, to = 1) {
   const steps = 40, pts = [];
@@ -50,10 +58,11 @@ export function createBladeView(root) {
   root.innerHTML = `
     <div class="blade-head">
       <span class="blade-title"><svg class="blade-airfoil" viewBox="0 0 64 22" aria-hidden="true">
-        <path class="af-l" d="M23 3.5 C12 3.5 3 7 3 11 C3 15 12 18.5 23 18.5 Z"/>
-        <path class="af-t" d="M23 3.5 C36 3.5 50 7.5 61 12.5 C50 14.5 36 18.5 23 18.5 Z"/>
+        <path class="af-l" d="M17 3.8 C10 4.4 3 7.4 3 11 C3 14.6 10 17.6 17 18.2 Z"/>
+        <path class="af-m" d="M17 3.8 C20 3.5 26 3.5 31 3.8 L31 18.2 C26 18.5 20 18.5 17 18.2 Z"/>
+        <path class="af-t" d="M31 3.8 C40 4.4 50 7.5 61 12.5 C50 14.5 40 17.6 31 18.2 Z"/>
         <path class="af-outline" d="M3 11 C3 7 12 3.5 23 3.5 C36 3.5 50 7.5 61 12.5 C50 14.5 36 18.5 23 18.5 C12 18.5 3 15 3 11 Z"/>
-        <line class="af-spar" x1="23" y1="3.5" x2="23" y2="18.5"/></svg>
+        <line class="af-spar" x1="17" y1="3.8" x2="17" y2="18.2"/><line class="af-spar" x1="31" y1="3.8" x2="31" y2="18.2"/></svg>
         Blade · <b data-k="section">—</b></span>
       <span class="blade-distance"><b data-k="distance">—</b><small data-k="note">from start</small></span>
     </div>`;
@@ -65,15 +74,21 @@ export function createBladeView(root) {
   const label = el('title', {}, svg);
 
   el('path', { d: path(lead, trail), class: 'blade-shell' }, svg);
-  const cavL = el('path', { d: path(lead, spar, 0.06, 0.985), class: 'blade-cavity' }, svg);
-  const cavT = el('path', { d: path(spar, trail, 0.06, 0.985), class: 'blade-cavity' }, svg);
+  const cavities = {
+    L: el('path', { d: path(lead, webFront, 0.06, 0.985), class: 'blade-cavity' }, svg),
+    M: el('path', { d: path(webFront, webRear, 0.06, 0.985), class: 'blade-cavity' }, svg),
+    T: el('path', { d: path(webRear, trail, 0.06, 0.985), class: 'blade-cavity' }, svg),
+  };
   const travel = el('rect', { class: 'blade-travel', rx: 2 }, svg);
-  el('path', { d: `M${x(0.06)},${spar(0.06)} ` + Array.from({ length: 41 }, (_, i) => { const t = 0.06 + 0.925 * i / 40; return `L${x(t).toFixed(1)},${spar(t).toFixed(1)}`; }).join(' '), class: 'blade-spar' }, svg);
+  el('path', { d: line(webFront), class: 'blade-spar' }, svg);
+  el('path', { d: line(webRear), class: 'blade-spar' }, svg);
   el('ellipse', { cx: x(0), cy: MID, rx: 6, ry: 16, class: 'blade-root' }, svg);
   el('text', { x: 4, y: MID + 4, class: 'blade-end' }, svg).textContent = 'Root';
   const tipText = el('text', { x: X1 + 4, y: MID - 8, class: 'blade-end', 'text-anchor': 'end' }, svg);
-  el('text', { x: X0 + 12, y: 22, class: 'blade-edge-label' }, svg).textContent = 'Leading edge';
-  el('text', { x: X0 + 12, y: 112, class: 'blade-edge-label' }, svg).textContent = 'Trailing edge';
+  el('text', { x: X0 + 12, y: 22, class: 'blade-edge-label', 'data-section': 'L' }, svg).textContent = 'Leading edge';
+  // Inside the middle cavity, near the root where it is widest.
+  el('text', { x: x(0.16), y: TRACK.M(0.16) + 3, class: 'blade-edge-label', 'data-section': 'M' }, svg).textContent = 'Middle';
+  el('text', { x: X0 + 12, y: 112, class: 'blade-edge-label', 'data-section': 'T' }, svg).textContent = 'Trailing edge';
   const ticks = el('g', { class: 'blade-ticks' }, svg);
   const robot = el('g', { class: 'blade-robot' }, svg);
   el('circle', { r: 9, class: 'blade-robot-halo' }, robot);
@@ -101,8 +116,7 @@ export function createBladeView(root) {
         known: Number.isFinite(length) && length > 0 });
       return;
     }
-    cavL.classList.toggle('active', section === 'L');
-    cavT.classList.toggle('active', section === 'T');
+    for (const [k, cavity] of Object.entries(cavities)) cavity.classList.toggle('active', section === k);
 
     ticks.replaceChildren();
     const step = span <= 40 ? 10 : span <= 100 ? 20 : 50;
@@ -113,7 +127,7 @@ export function createBladeView(root) {
     }
 
     const t = d === null ? 0.06 : 0.06 + Math.min(1, d / span) * (0.985 - 0.06);
-    const y = section === 'T' ? (spar(t) + trail(t)) / 2 : section === 'L' ? (lead(t) + spar(t)) / 2 : MID;
+    const y = TRACK[section] ? TRACK[section](t) : MID;
     robot.setAttribute('transform', `translate(${x(t).toFixed(1)},${y.toFixed(1)})`);
     robot.style.opacity = d === null ? 0.35 : 1;
     travel.setAttribute('x', x(0.06)); travel.setAttribute('width', Math.max(0, x(t) - x(0.06)));

@@ -12,5 +12,7 @@ export function duration(seconds) {
   return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min ${s} s`;
 }
 
-// Section codes: L / T since Oct 2026; older inspections used numbers 1-4.
-export const sectionLabel = s => ({ L: 'Leading edge', T: 'Trailing edge' })[s] || (s ? 'Section ' + s : '—');
+// Section codes: L / T since Oct 2026, M (middle: between the shear webs) since
+// Nov 2026; older inspections used numbers 1-4.
+export const SECTION_LABELS = { L: 'Leading edge', M: 'Middle', T: 'Trailing edge' };
+export const sectionLabel = s => SECTION_LABELS[s] || (s ? 'Section ' + s : '—');

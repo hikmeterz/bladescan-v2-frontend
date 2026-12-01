@@ -63,6 +63,46 @@ export function mountCommands({ session, teleop, refresh }) {
     }
   }
 
+  // Tag: the robot takes the time. Shown as a toast over the video, so it is
+  // visible with the deck folded away too. Driving is not stopped. A lost reply
+  // is retried once with the SAME tag ID (the robot never saves an ID twice).
+  let toastTimer = null;
+  function toast(text) {
+    const el = $('ui-message');
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
+  }
+  const clock = seconds => {
+    const t = Math.max(0, Math.floor(seconds)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(sec).padStart(2, '0');
+  };
+
+  async function tag() {
+    refresh();
+    if ($('tag-button').disabled) return;
+    const s = session, id = s.current()?.request_id;
+    const tagId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    s.tagPending = true;
+    s.revision++;
+    refresh();
+    try {
+      let result;
+      try { result = await api.tagInspection(id, tagId); }
+      catch (e) { if (e.status && e.status < 500) throw e; result = await api.tagInspection(id, tagId); }   // lost reply: same ID
+      const t = result.tag;
+      toast(`Tag ${t.number} saved · ${clock(t.recording_elapsed_s)} · ${Number(t.distance_m).toFixed(2)} m`);
+    } catch (e) {
+      toast('Tag not saved: ' + e.message);
+    } finally {
+      s.tagPending = false;
+      s.revision++;
+      refresh();
+    }
+  }
+
+  $('tag-button').addEventListener('click', tag);
   $('finish-button').addEventListener('click', () => command('finish'));
   $('cancel-button').addEventListener('click', () => command('cancel'));
   $('photo-button').addEventListener('click', photo);

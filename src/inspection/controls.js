@@ -5,10 +5,9 @@ import { request } from '../lib/api.js';
 // robot status popup, device summary and the REC timer.
 const LED_POLL_MS = 1500, HOLD_MS = 1500;
 const CHANNELS = ['a', 'b', 'c', 'd'];
-// Board levels: 1..4 brighter, 5 = dimmest. Slider: 0 = Min, 1..4.
-const toSlider = level => (level === 5 ? 0 : level);
-const toLevel = value => (value === 0 ? 5 : value);
-const label = value => (value === 0 ? 'Min' : String(value));
+// Slider value = board level: 0 = off .. 20 = brightest (the board's own range,
+// backend led/ledController.js).
+const label = value => (value === 0 ? 'Off' : String(value));
 
 function mountLights(canControl) {
   const sliders = [...document.querySelectorAll('#led-sliders .vslider')].map(el => ({
@@ -29,16 +28,16 @@ function mountLights(canControl) {
       if (busy) continue;
       if (s.channel === 'all') {
         const same = levels.every(l => l != null && l === levels[0]);
-        if (same) s.input.value = toSlider(levels[0]);
-        s.output.textContent = !connected ? '—' : same ? label(toSlider(levels[0])) : 'Mix';
+        if (same) s.input.value = levels[0];
+        s.output.textContent = !connected ? '—' : same ? label(levels[0]) : 'Mix';
       } else {
         const level = led?.levels?.[s.channel];
-        if (level != null) s.input.value = toSlider(level);
-        s.output.textContent = connected && level != null ? label(toSlider(level)) : '—';
+        if (level != null) s.input.value = level;
+        s.output.textContent = connected && level != null ? label(level) : '—';
       }
     }
     $('led-reading').textContent = !connected ? 'Not connected'
-      : CHANNELS.map((c, i) => `L${i + 1} ${levels[i] == null ? '—' : label(toSlider(levels[i]))}`).join(' · ');
+      : CHANNELS.map((c, i) => `L${i + 1} ${levels[i] == null ? '—' : label(levels[i])}`).join(' · ');
   }
 
   async function poll() {
@@ -70,7 +69,7 @@ function mountLights(canControl) {
       } else {
         queued.delete('all');
       }
-      queued.set(s.channel, toLevel(value));
+      queued.set(s.channel, value);
       if (!sendTimer) sendTimer = setTimeout(flush, 150);   // light throttle while dragging
     });
   }
@@ -130,10 +129,18 @@ function renderRec(session) {
   const c = session.current(), camera = session.camera;
   const recording = !!(fresh && session.active() && camera?.recording === true && camera.state === 'recording'
     && camera.inspection_id === c?.inspection_id);
+  // REC time = since the camera confirmed native recording, as measured on the
+  // robot (camera.recording_elapsed_ms) plus the time since that status was
+  // fetched; the same reference as tags. Older robot software: inspection start.
+  // session.cameraAt is a performance.now() reading (ms since page load), not a
+  // wall-clock time, so the time since the fetch is measured with performance.now().
   const start = c?.started_at || c?.created_at;
+  const elapsed = Number.isFinite(camera?.recording_elapsed_ms) && session.cameraAt > 0
+    ? camera.recording_elapsed_ms + (performance.now() - session.cameraAt)
+    : start ? Date.now() - start : null;
   $('rec-indicator').hidden = !recording;
-  if (recording && start) {
-    const s = Math.max(0, Math.floor((Date.now() - start) / 1000));
+  if (recording && elapsed !== null) {
+    const s = Math.max(0, Math.floor(elapsed / 1000));
     const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
     $('rec-time').textContent = (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(sec).padStart(2, '0');
   }

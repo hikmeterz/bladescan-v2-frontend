@@ -26,9 +26,22 @@
       <div class="empty-state" id="camera-empty"><span class="empty-icon" aria-hidden="true">◎</span><h1>Waiting for live video</h1><p id="camera-status">Connecting to camera…</p></div>
     </div>
     <p id="ui-message" class="toast" role="status" hidden></p>
+    <!-- Drive focus (inspection/focus.js): the deck is folded away and the driving controls float over the video. -->
+    <div id="focus-hud" class="focus-hud" data-side="right" hidden>
+      <div class="focus-info">
+        <div class="focus-status" role="status"><span id="focus-dot" class="dot" aria-hidden="true"></span><span id="focus-state">—</span><span class="sep" aria-hidden="true"></span><strong><span id="focus-distance">—</span> m</strong></div>
+        <div id="focus-photo" class="focus-photo"></div>
+        <div class="focus-buttons">
+          <button id="focus-exit" class="focus-button" type="button" aria-controls="deck">▴ Controls</button>
+          <button id="focus-swap" class="focus-button" type="button" aria-label="Move the joystick to the other side" title="Move the joystick to the other side">⇄</button>
+        </div>
+      </div>
+      <div id="focus-drive" class="focus-drive" aria-label="Driving"></div>
+    </div>
   </main>
 
-  <section class="deck" aria-label="Inspection controls">
+  <section id="deck" class="deck" aria-label="Inspection controls">
+    <button id="deck-toggle" class="deck-toggle" type="button" aria-controls="deck" aria-expanded="true">▾ Hide controls</button>
     <div class="side" aria-label="Camera and lights">
       <div class="block">
         <div class="block-head"><h2>Camera</h2><small id="camera-source-note">Insta360</small></div>
@@ -42,11 +55,11 @@
       <div class="block grow">
         <div class="block-head"><h2>Lights</h2><small id="led-status">Connecting…</small></div>
         <div class="sliders" id="led-sliders">
-          <label class="vslider" data-channel="a"><output>—</output><input type="range" min="0" max="4" step="1" value="0" aria-label="LED 1 brightness" aria-orientation="vertical" disabled><span>L1</span></label>
-          <label class="vslider" data-channel="b"><output>—</output><input type="range" min="0" max="4" step="1" value="0" aria-label="LED 2 brightness" aria-orientation="vertical" disabled><span>L2</span></label>
-          <label class="vslider" data-channel="c"><output>—</output><input type="range" min="0" max="4" step="1" value="0" aria-label="LED 3 brightness" aria-orientation="vertical" disabled><span>L3</span></label>
-          <label class="vslider" data-channel="d"><output>—</output><input type="range" min="0" max="4" step="1" value="0" aria-label="LED 4 brightness" aria-orientation="vertical" disabled><span>L4</span></label>
-          <label class="vslider all" data-channel="all"><output>—</output><input type="range" min="0" max="4" step="1" value="0" aria-label="All LEDs brightness" aria-orientation="vertical" disabled><span>All</span></label>
+          <label class="vslider" data-channel="a"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="LED 1 brightness" aria-orientation="vertical" disabled><span>L1</span></label>
+          <label class="vslider" data-channel="b"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="LED 2 brightness" aria-orientation="vertical" disabled><span>L2</span></label>
+          <label class="vslider" data-channel="c"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="LED 3 brightness" aria-orientation="vertical" disabled><span>L3</span></label>
+          <label class="vslider" data-channel="d"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="LED 4 brightness" aria-orientation="vertical" disabled><span>L4</span></label>
+          <label class="vslider all" data-channel="all"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="All LEDs brightness" aria-orientation="vertical" disabled><span>All</span></label>
         </div>
       </div>
     </div>
@@ -54,6 +67,7 @@
     <div class="center">
       <div class="inspection-actions">
         <button id="cancel-button" class="action cancel" type="button" disabled>Cancel</button>
+        <button id="tag-button" class="action tag" type="button" disabled title="Mark this moment of the video">Tag</button>
         <button id="photo-button" class="action photo" type="button" disabled>Take photo</button>
         <button id="finish-button" class="action finish" type="button" disabled>Finish</button>
       </div>
@@ -100,7 +114,7 @@
       <div><dt>LED temp</dt><dd id="led-temp">— °C</dd></div>
       <div><dt>Battery</dt><dd id="battery-value">— %</dd></div>
       <div><dt>Insta360</dt><dd id="insta-reading">—</dd></div>
-      <div><dt>Lights</dt><dd id="led-reading">—</dd></div>
+      <div class="wide"><dt>Lights</dt><dd id="led-reading">—</dd></div>
     </dl>
     <div class="dialog-actions"><span></span><button id="status-ok" class="action finish" type="button">Close</button></div>
   </dialog>

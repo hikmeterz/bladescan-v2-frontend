@@ -66,6 +66,12 @@ export function createView({ session, dialog, preview }) {
     $('photo-button').disabled = !controlReady || s.user.role === 'viewer' || s.photoPending || !!s.photoWaitId
       || !camFresh || camera?.state !== 'recording' || camera?.recording !== true || camera?.photo_busy || s.photoCommandBusy();
     $('photo-button').textContent = s.photoPending || camera?.photo_busy ? 'Taking photo…' : 'Take photo';
+    // Tag: only once the camera has confirmed native recording (the robot
+    // reports its start time; older robot software does not, so Tag stays off).
+    $('tag-button').disabled = !controlReady || s.user.role === 'viewer' || s.tagPending
+      || !camFresh || camera?.state !== 'recording' || camera?.recording !== true || camera?.photo_busy
+      || s.photoPending || !!s.photoWaitId || s.photoCommandBusy() || !Number.isFinite(camera?.recording_started_at_unix_ms);
+    $('tag-button').textContent = s.tagPending ? 'Tagging…' : 'Tag';
     $('camera-status').textContent = preview.source() === 'webcam' ? 'Connecting to webcam…'
       : camFresh ? CAMERA_LABELS[camera?.state] || 'Waiting for camera' : 'Camera status unavailable';
     blade.update({ section: c?.request?.section, distance: c?.distance_m,
