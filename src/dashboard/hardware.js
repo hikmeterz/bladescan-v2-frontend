@@ -1,4 +1,5 @@
 import { $, closeOnBackdrop } from '../lib/dom.js';
+import { request } from '../lib/api.js';
 
 // "Hardware Status" button and dialog. Polls /api/hardware/status every 3 s.
 const DEVICES = [
@@ -44,8 +45,37 @@ export function mountHardwareStatus(slot) {
     detail.textContent = 'Checking…';
     text.append(title, detail);
     row.append(check, text);
+    // "Restart motors": shown only when the backend says the operator has to
+    // act (restart_available). Restarts the ROS bringup (motors and camera
+    // driver, about 15 s); refused while an inspection, driving or a download runs.
+    let action = null;
+    if (id === 'motors') {
+      action = document.createElement('button');
+      action.type = 'button';
+      action.className = 'hardware-action';
+      action.textContent = 'Restart motors';
+      action.hidden = true;
+      action.addEventListener('click', event => { event.preventDefault(); restartMotors(action); });
+      row.append(action);
+    }
     $('hardware-list').append(row);
-    rows.set(id, { row, check, detail });
+    rows.set(id, { row, check, detail, action });
+  }
+
+  let notice = '';   // result of the last button press, shown under Motors for a while
+  async function restartMotors(action) {
+    if (!confirm('Restart the motors?\n\nMotors, IMU and the Insta360 camera connection stop for about 15 seconds. Do not drive meanwhile.')) return;
+    action.disabled = true;
+    try {
+      await request('/api/robot/restart-motors', { method: 'POST', body: {} });
+      notice = 'Restarting motors… (about 15 s)';
+    } catch (e) {
+      notice = e.message || 'Restart failed.';
+    } finally {
+      action.disabled = false;
+      setTimeout(() => { notice = ''; }, 20000);
+      refresh();
+    }
   }
   const metrics = new Map();
   for (const [id, name, unit] of READINGS) {
@@ -66,13 +96,27 @@ export function mountHardwareStatus(slot) {
 
   function render(data, failure) {
     const find = id => data?.items?.find(x => x.id === id);
-    let ready = 0;
+    let ready = 0, total = 0;
     for (const [id, c] of rows) {
-      const item = find(id), ok = !failure && item?.ok === true;
+      const item = find(id);
+      // Devices not fitted on this robot (configured === false): greyed and
+      // left out of the count, so the button can turn green.
+      if (!failure && item?.configured === false) {
+        c.check.checked = false;
+        c.row.dataset.state = 'unused';
+        c.detail.textContent = item.detail || 'Not used on this robot';
+        continue;
+      }
+      total++;
+      const ok = !failure && item?.ok === true;
       c.check.checked = ok;
       c.row.dataset.state = ok ? 'ready' : 'error';
       c.detail.textContent = failure || item?.detail || 'Status unavailable';
       if (ok) ready++;
+      if (c.action) {
+        c.action.hidden = !!failure || item?.restart_available !== true;
+        if (notice) c.detail.textContent = notice + ' · ' + c.detail.textContent;
+      }
     }
     for (const [id, c] of metrics) {
       const item = find(id), ok = !failure && item?.ok === true, available = !failure && Number.isFinite(item?.value);
@@ -80,8 +124,8 @@ export function mountHardwareStatus(slot) {
       c.value.textContent = available ? `${item.value} ${c.unit}` : '—';
       c.detail.textContent = failure || item?.detail || 'No data';
     }
-    button.dataset.state = ready === rows.size ? 'ready' : 'error';
-    count.textContent = `${ready}/${rows.size}`;
+    button.dataset.state = !failure && total > 0 && ready === total ? 'ready' : 'error';
+    count.textContent = failure ? '—' : `${ready}/${total}`;
   }
 
   let busy = false;

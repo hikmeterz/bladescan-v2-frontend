@@ -84,6 +84,10 @@
       <label>Turbine<select name="turbine" required disabled><option value="">Select a plant first</option></select></label>
       <label>Blade<select name="blade" required disabled><option value="">Choose blade</option></select></label>
       <label>Section<select name="section" required disabled><option value="">Choose a section</option></select></label>
+      <label>Resolution<select name="video_resolution" required disabled></select></label>
+      <label>Frame rate<select name="video_fps" required disabled></select></label>
+      <label class="check-row"><input type="checkbox" name="video_hdr" disabled>Active HDR</label>
+      <p id="video-hint" class="muted video-hint"></p>
     </div>
     <p id="start-message" class="form-message" role="alert"></p>
     <div class="dialog-actions"><button type="button" data-close="new-dialog">Cancel</button><button id="start" class="primary">Start recording →</button></div>

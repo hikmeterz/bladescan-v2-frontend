@@ -157,6 +157,11 @@ dialog::backdrop { background: #102a3b66; backdrop-filter: blur(3px); }
 .dialog-heading button { font-size: 22px; padding: 2px 10px; border: 0; }
 .dialog-heading .eyebrow { margin-bottom: 5px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; margin-block: 22px; }
+/* Active HDR checkbox and its availability hint in the start-inspection form. */
+.form-grid .check-row { flex-direction: row; align-items: center; gap: 8px; }
+.form-grid .check-row input { width: 18px; height: 18px; margin: 0; }
+.form-grid .video-hint { grid-column: 1 / -1; margin: -8px 0 0; font-size: 12px; }
+.form-grid .video-hint:empty { display: none; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
 .detail-dialog { width: min(760px,95vw); }
 .detail-grid {
@@ -399,6 +404,13 @@ header.dashboard-header,
   opacity: 1;
 }
 .hardware-row[data-state=error] input { background: #fff0ef; border-color: #df827b; }
+/* "Restart motors" in the Motors row (only shown when the operator must act). */
+.hardware-row .hardware-action { margin-left: auto; flex: none; font-size: 13px; padding: 6px 12px; color: #b42318; border-color: #f3b8b3; background: #fff3f2; }
+.hardware-row .hardware-action:disabled { opacity: .6; }
+.hardware-row > span { flex: 1; min-width: 0; }
+/* Device not fitted on this robot: greyed, not counted in the status button. */
+.hardware-row[data-state=unused] { opacity: .5; }
+.hardware-row[data-state=unused] input { background: #f1f5f9; border-color: #cbd5e1; border-style: dashed; }
 .hardware-row input:checked { background: #258451; border-color: #258451; }
 .hardware-row input:checked::after {
   content: "✓";

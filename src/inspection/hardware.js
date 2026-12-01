@@ -8,7 +8,12 @@ export function startHardwareStatus(){
   }
   let running=true,timer;
   function render(data,error){
-    for(const [id,{row,check}] of controls){const item=data?.items?.find(i=>i.id===id);check.checked=!error&&item?.ok===true;row.dataset.state=check.checked?'ready':'error';row.title=error||item?.detail||'Status unavailable';}
+    for(const [id,{row,check}] of controls){
+      const item=data?.items?.find(i=>i.id===id);
+      // Not fitted on this robot (second robot's devices): greyed, never red.
+      if(!error&&item?.configured===false){check.checked=false;row.dataset.state='unused';row.title=item.detail||'Not used on this robot';continue;}
+      check.checked=!error&&item?.ok===true;row.dataset.state=check.checked?'ready':'error';row.title=error||item?.detail||'Status unavailable';
+    }
     for(const [id,target,unit] of [['robot_temp','robot-temp','°C'],['led_temp','led-temp','°C'],['battery_percentage','battery-value','%']]){
       const item=data?.items?.find(i=>i.id===id),el=document.getElementById(target);
       el.textContent=(!error&&item?.ok===true&&Number.isFinite(item.value)?item.value.toFixed(1):'—')+' '+unit;

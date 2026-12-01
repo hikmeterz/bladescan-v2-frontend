@@ -105,7 +105,8 @@ export function createRobotStatus({ getMe }) {
     e.preventDefault();
     if (starting || uncertain) return;
     if (!options.valid()) { $('start-message').textContent = 'Select all inspection fields from the lists.'; return; }
-    const selection = Object.fromEntries(new FormData(e.target));
+    // Typed video fields replace the form's string values.
+    const selection = { ...Object.fromEntries(new FormData(e.target)), ...options.video() };
     starting = true;
     options.sync();
     $('start-message').textContent = 'Starting inspection…';
