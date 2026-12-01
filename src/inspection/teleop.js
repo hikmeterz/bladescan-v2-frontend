@@ -10,7 +10,7 @@ const RECONNECT_MS = 2000;
 export function createTeleop({ session, isBlocked, getSource }) {
   let socket = null, connected = false, timer = null, reconnectTimer = null, command = null;
 
-  // Drive back (backend inspection/retrieve.js): no inspection, webcam view only.
+  // Drive back (backend recovery/retrieve.js): no inspection, webcam view only.
   function retrieveReady() {
     const s = session, r = s.inspection?.retrieve;
     return s.alive && !document.hidden && !isBlocked() && connected && s.inspectionFresh()

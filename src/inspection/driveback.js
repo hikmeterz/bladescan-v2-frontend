@@ -2,7 +2,7 @@ import { $, node } from '../lib/dom.js';
 import { send as request } from '../lib/api.js';
 import { leavePage } from './back-guard.js';
 
-// Drive back (backend inspection/retrieve.js): after the Insta360 is lost the
+// Drive back (backend recovery/retrieve.js): after the Insta360 is lost the
 // operator can still drive the robot back watching the webcam. Nothing is
 // recorded; the backend caps the speed and refuses commands without a live
 // webcam picture.
