@@ -1,10 +1,9 @@
 import { $ } from '../lib/dom.js';
-import { attachJoystick } from './joystick.js';
+import { attachJoystick, maxLinearFor } from './joystick.js';
 
 // Manual driving: joystick -> backend /api/teleop WebSocket -> rosbridge /cmd_vel.
 // Commands repeat at 10 Hz while the stick is held; anything unexpected
 // (release, blur, hidden page, lost connection, unsafe state) sends a STOP.
-const MAX_LINEAR = 0.20;           // m/s at speed level 5
 const RATE_MS = 100;
 const RECONNECT_MS = 2000;
 
@@ -108,7 +107,7 @@ export function createTeleop({ session, isBlocked, getSource }) {
   speed.addEventListener('input', () => {
     const level = Number(speed.value);
     $('speed-value').value = String(level);
-    $('speed-limit').textContent = (MAX_LINEAR * level / 5).toFixed(2) + ' m/s';
+    $('speed-limit').textContent = maxLinearFor(level).toFixed(2) + ' m/s';
   });
 
   // Stop whenever the operator might have lost control of the pointer or page.

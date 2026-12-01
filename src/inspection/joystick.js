@@ -1,3 +1,8 @@
+// Speed levels 1..7: 0.04 m/s per level (level 5 = 0.20, level 7 = 0.28 m/s).
+// Computed as level*4/100 so level 7 is exactly 0.28 (0.04*7 is 0.28000000000000003,
+// which the backend limit of 0.28 would reject). Turning stops growing at level 5.
+export const MAX_SPEED_LEVEL=7;
+export const maxLinearFor=level=>Math.max(1,Math.min(MAX_SPEED_LEVEL,Number(level)||1))*4/100;
 export function joystickVector(dx,dy,radius,level=3){
   const r=Math.max(1,radius),distance=Math.hypot(dx,dy);
   const scale=Math.min(1,r/Math.max(1,distance));
@@ -5,8 +10,8 @@ export function joystickVector(dx,dy,radius,level=3){
   const magnitude=Math.hypot(x,y),deadzone=0.12;
   if(magnitude<=deadzone)return {x,y,linear:0,angular:0};
   const sensitivity=(magnitude-deadzone)/(1-deadzone)/magnitude;
-  const speed=Math.max(1,Math.min(5,Number(level)||1))/5;
-  return {x,y,linear:Math.max(-.2,Math.min(.2,-y*sensitivity*.2*speed)),angular:Math.max(-2,Math.min(2,-x*sensitivity*2*(.5+.5*speed)))};
+  const maxLinear=maxLinearFor(level),turn=Math.min(1,maxLinear/.2);
+  return {x,y,linear:Math.max(-maxLinear,Math.min(maxLinear,-y*sensitivity*maxLinear)),angular:Math.max(-2,Math.min(2,-x*sensitivity*2*(.5+.5*turn)))};
 }
 export function attachJoystick({pad,knob,speed,onVector,onStop,isReady}){
   let pointer=null,enabled=false,keys=new Set();
