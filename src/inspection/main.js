@@ -9,6 +9,7 @@ import { mountControls } from './controls.js';
 import { startHardwareStatus } from './hardware.js';
 import { mountDriveBack } from './driveback.js';
 import { mountDriveFocus } from './focus.js';
+import { installBackGuard, leavePage } from './back-guard.js';
 
 // Live inspection screen entry point: wires the session poll to the view,
 // teleop, preview, commands and deck controls.
@@ -60,8 +61,17 @@ session.addEventListener('poll', () => {
   if (!leaving && session.readyToLeave()) {
     leaving = true;
     teleop.stop();
-    location.replace('/dashboard');
+    leavePage('/dashboard', { replace: true });
   }
+});
+
+// Back button / back gesture: stop driving and ask before leaving the screen.
+installBackGuard({
+  beforeAsk: () => teleop.stop(),
+  message: () => session.active()
+    ? 'Leave the inspection screen?\n\nThe robot stops driving. The recording continues; ' +
+      'come back with "Return to inspection" on the dashboard.'
+    : 'Leave this screen?\n\nThe robot stops driving.',
 });
 
 const renderTimer = setInterval(refresh, 250);

@@ -1,5 +1,6 @@
 import { $, node } from '../lib/dom.js';
 import { send as request } from '../lib/api.js';
+import { leavePage } from './back-guard.js';
 
 // Drive back (backend inspection/retrieve.js): after the Insta360 is lost the
 // operator can still drive the robot back watching the webcam. Nothing is
@@ -70,17 +71,17 @@ export function mountDriveBack({ session, teleop, preview }) {
         node('span', `Webcam view. Speed is limited to ${Math.round((r.max_linear || 0.12) * 100)} cm/s. ` +
           'Bring the robot within reach, stop the recording on the camera, replug its USB cable, ' +
           'then use Unlock & Recover on the dashboard.'),
-        button('Exit drive back', async () => { if (await call('stop')) location.assign('/dashboard'); }),
+        button('Exit drive back', async () => { if (await call('stop')) leavePage('/dashboard'); }),
         msg);
     } else if (state === 'busy') {
       panel.replaceChildren(node('strong', 'Camera disconnected'),
         node('span', `${r.driver} is driving the robot back with the webcam.`),
-        button('Dashboard', () => location.assign('/dashboard')), msg);
+        button('Dashboard', () => leavePage('/dashboard')), msg);
     } else {
       panel.replaceChildren(node('strong', 'Camera disconnected'),
         node('span', 'The recording stopped. You can drive the robot back using the webcam.'),
         button('Drive back with webcam', () => call('start')),
-        button('Dashboard', () => location.assign('/dashboard')), msg);
+        button('Dashboard', () => leavePage('/dashboard')), msg);
     }
   }
 
