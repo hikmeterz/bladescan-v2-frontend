@@ -6,13 +6,15 @@ import { confirmDelete } from './confirm-delete.js';
 // Download / Export to USB. Each inspection still becomes its own job (and its
 // own ZIP); the bar only queues them one after another and reports the result.
 // The selection is kept across reloads, filters and pages until cleared.
-const CLOSED = new Set(['succeeded', 'aborted', 'canceled']);
+// Selectable: finished, or never started on the robot ('not_sent', delete only).
+const CLOSED = new Set(['succeeded', 'aborted', 'canceled', 'not_sent']);
 const path = (id, kind) => `/api/inspections/${encodeURIComponent(id)}/${kind}`;
 
 const ACTIONS = {
   download: {
     label: 'Download',
-    async decide(id) {
+    async decide(id, r) {
+      if (r.state === 'not_sent') return 'never recorded';
       const d = (await request(path(id, 'downloads'))).download;
       if (d.state === 'ready') return 'already downloaded';
       if (['queued', 'downloading'].includes(d.state)) return 'already in the download queue';
@@ -22,7 +24,8 @@ const ACTIONS = {
   },
   usb: {
     label: 'Export to USB',
-    async decide(id) {
+    async decide(id, r) {
+      if (r.state === 'not_sent') return 'never recorded';
       const d = (await request(path(id, 'downloads'))).download;
       if (d.state !== 'ready') return 'not downloaded to the Jetson yet';
       const u = (await request(path(id, 'usb-upload'))).usb_upload;
@@ -157,7 +160,7 @@ export function createSelection({ getMe, onDone }) {
       result.textContent = `${action.label}: ${i + 1} / ${items.length}…`;
       const name = `${r.plant} / ${r.turbine} / ${r.blade} / ${r.section}`;
       try {
-        const reason = await action.decide(r.request_id);
+        const reason = await action.decide(r.request_id, r);
         if (reason) { skipped.set(reason, (skipped.get(reason) || 0) + 1); continue; }
         await action.start(r.request_id);
         queued.push(name);
