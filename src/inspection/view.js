@@ -1,6 +1,7 @@
 import { sectionLabel } from '../lib/format.js';
 import { createBladeView } from './blade-view.js';
 import { $ } from '../lib/dom.js';
+import { interruptedText } from '../lib/failure.js';
 import { TERMINAL } from './session.js';
 
 // Text, button states and the "Inspection information" dialog.
@@ -25,7 +26,8 @@ export function createView({ session, dialog, preview }) {
     if (!s.inspectionFresh()) return 'Inspection status unavailable.';
     if (s.finishRequested(c) && s.active()) return 'Finishing inspection… Finalizing and checking video.';
     if (c?.state === 'unknown') return 'Outcome unknown. Check inspection information.';
-    if (c?.state === 'aborted') return c.message || 'Inspection failed.';
+    // Plain text and the next step; the raw message stays in Inspection info.
+    if (c?.state === 'aborted') return interruptedText(c.message);
     if (s.active()) return 'Hold joystick to drive · Release to stop';
     if (c && TERMINAL.has(c.state)) return 'Inspection ended. Open inspection info to return to dashboard.';
     return 'Open inspection info to return to dashboard.';

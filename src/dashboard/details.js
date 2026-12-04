@@ -6,6 +6,7 @@ import { pill } from './status.js';
 import { openViewer, thumbUrl } from './media-viewer.js';
 import { confirmDelete } from './confirm-delete.js';
 import { recoveryBlocks } from './recovery.js';
+import { failureReason } from '../lib/failure.js';
 
 // "Details" dialog: inspection facts, then its media as cards (videos, photos,
 // preview). Every camera file listed by the recording is shown, also those
@@ -43,8 +44,32 @@ function ensureStyle() {
   .media-state[data-state=jetson]{background:#e8f5ec;color:#267244}
   .media-state[data-state=active]{background:#e7f2fc;color:#2a6798}
   .media-state[data-state=error]{background:#fff0e4;color:#a56422}
-  .delete-zone{margin-top:22px;padding-top:14px;border-top:1px solid #edf0f4;display:flex;justify-content:flex-end}`;
+  .delete-zone{margin-top:22px;padding-top:14px;border-top:1px solid #edf0f4;display:flex;justify-content:flex-end}
+  .tech-details{margin-top:18px;font-size:12px;color:#41546b}
+  .tech-details summary{cursor:pointer;font-weight:600;color:#24364b}
+  .tech-details p{margin:8px 0 4px}
+  .tech-details pre{margin:0;padding:8px 10px;border-radius:8px;background:#f3f6f9;white-space:pre-wrap;word-break:break-word;font-size:11px;max-height:240px;overflow:auto}`;
   document.head.append(style);
+}
+
+// Collapsed "Technical details": the robot's own error text (from the
+// 'aborted' history entry, since Recover replaces the message) and the last
+// lines of the video pipeline diagnostics. For support; operators see the
+// plain reason and the Recover box above.
+function technicalSection(d) {
+  const r = d.inspection;
+  const aborted = (d.events || []).find(e => e.event_type === 'aborted')?.message;
+  const error = aborted || (r.state === 'succeeded' ? '' : r.message);
+  const lines = Array.isArray(d.diagnostics) ? d.diagnostics : [];
+  if (!error && !lines.length) return null;
+  const box = node('details', undefined, 'tech-details');
+  box.append(node('summary', 'Technical details'));
+  if (error) box.append(node('p', `Reason: ${failureReason(error)}`), node('pre', error));
+  if (lines.length) {
+    box.append(node('p', `Video pipeline diagnostics (last ${lines.length} lines; `
+      + 'gaps of ~2 s during photos are normal)'), node('pre', lines.join('\n')));
+  }
+  return box;
 }
 
 function stateOf(name, asset, downloads) {
@@ -201,6 +226,8 @@ async function load(id, dialog) {
     if (media.previews.length) {
       body.push(section('Preview', 'Low-resolution copy of the live view · plays in the browser', media.previews, media, ''));
     }
+    const technical = technicalSection(d);
+    if (technical) body.push(technical);
     if (document.body.dataset.role !== 'viewer') body.push(deleteSection(r, media, d.usb_upload, dialog));
     $('detail-body').replaceChildren(...body);
     dialog.scrollTop = top;
