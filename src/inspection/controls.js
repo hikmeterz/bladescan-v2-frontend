@@ -167,9 +167,6 @@ export function mountControls(session) {
   for (const id of ['status-close', 'status-ok']) $(id).addEventListener('click', () => statusDialog.close());
   closeOnBackdrop(statusDialog);
 
-  setInterval(() => {
-    const nodes = [...document.querySelectorAll('#hardware-grid input')];
-    $('hardware-summary').textContent = nodes.length ? `Devices ${nodes.filter(n => n.checked).length}/${nodes.length}` : 'Devices —';
-    renderRec(session);
-  }, 500);
+  // The device count in the status bar is drawn by hardware.js.
+  setInterval(() => renderRec(session), 500);
 }

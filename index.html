@@ -66,21 +66,20 @@
 
     <div class="center">
       <div class="inspection-actions">
-        <button id="cancel-button" class="action cancel" type="button" disabled>Cancel</button>
+        <button id="photo-button" class="action photo icon" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.2l1.6-2.4h6.4L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.2" r="3.6"/></svg>
+          <span id="photo-label">Take photo</span>
+        </button>
         <button id="tag-button" class="action tag" type="button" disabled title="Mark this moment of the video">Tag</button>
-        <button id="photo-button" class="action photo" type="button" disabled>Take photo</button>
-        <button id="finish-button" class="action finish" type="button" disabled>Finish</button>
+        <button id="finish-button" class="action stop" type="button" disabled>Finish</button>
       </div>
       <div class="status-row">
-        <button id="status-button" class="status-chip" type="button" aria-haspopup="dialog" aria-controls="status-dialog">
+        <button id="status-button" class="status-chip" type="button" aria-haspopup="dialog" aria-controls="status-dialog"
+          aria-label="Robot status and sensors">
           <span id="status-dot" class="dot" aria-hidden="true"></span>
-          <span id="inspection-state">Connecting…</span>
-          <span class="sep" aria-hidden="true"></span>
-          <span id="distance-label">Distance</span>
-          <strong><span id="distance-value">—</span> m</strong>
-          <span class="sep" aria-hidden="true"></span>
           <span id="hardware-summary">Devices —</span>
-          <span class="chevron" aria-hidden="true">›</span>
+          <span id="device-pills" class="device-pills"></span>
+          <span class="more" aria-hidden="true">⋯</span>
         </button>
         <button id="details-button" class="ghost" type="button" aria-haspopup="dialog" aria-controls="inspection-dialog">Inspection info</button>
       </div>
@@ -93,8 +92,8 @@
         <div class="block-head"><h2>Drive mode</h2><small id="drive-status">Locked</small></div>
         <div class="segmented three" role="radiogroup" aria-label="Drive mode" id="drive-mode">
           <button type="button" role="radio" aria-checked="true" data-mode="1">Mode 1</button>
-          <button type="button" role="radio" aria-checked="false" data-mode="2">Mode 2</button>
-          <button type="button" role="radio" aria-checked="false" data-mode="3">Mode 3</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="2" disabled title="Not available yet">Mode 2</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="3" disabled title="Not available yet">Mode 3</button>
         </div>
       </div>
       <div class="block grow drive-body">

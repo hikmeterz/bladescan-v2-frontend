@@ -64,7 +64,7 @@ export function createBladeView(root) {
         <path class="af-outline" d="M3 11 C3 7 12 3.5 23 3.5 C36 3.5 50 7.5 61 12.5 C50 14.5 36 18.5 23 18.5 C12 18.5 3 15 3 11 Z"/>
         <line class="af-spar" x1="17" y1="3.8" x2="17" y2="18.2"/><line class="af-spar" x1="31" y1="3.8" x2="31" y2="18.2"/></svg>
         Blade · <b data-k="section">—</b></span>
-      <span class="blade-distance"><b data-k="distance">—</b><small data-k="note">from start</small></span>
+      <span class="blade-distance"><small>Distance </small><b data-k="distance">—</b><small data-k="note"></small></span>
     </div>`;
   // 3D cut-away when WebGL is available; the flat drawing below is the fallback.
   const stage = document.createElement('div'); stage.className = 'blade-3d'; root.append(stage);
@@ -83,13 +83,7 @@ export function createBladeView(root) {
   el('path', { d: line(webFront), class: 'blade-spar' }, svg);
   el('path', { d: line(webRear), class: 'blade-spar' }, svg);
   el('ellipse', { cx: x(0), cy: MID, rx: 6, ry: 16, class: 'blade-root' }, svg);
-  el('text', { x: 4, y: MID + 4, class: 'blade-end' }, svg).textContent = 'Root';
-  const tipText = el('text', { x: X1 + 4, y: MID - 8, class: 'blade-end', 'text-anchor': 'end' }, svg);
-  el('text', { x: X0 + 12, y: 22, class: 'blade-edge-label', 'data-section': 'L' }, svg).textContent = 'Leading edge';
-  // Inside the middle cavity, near the root where it is widest.
-  el('text', { x: x(0.16), y: TRACK.M(0.16) + 3, class: 'blade-edge-label', 'data-section': 'M' }, svg).textContent = 'Middle';
-  el('text', { x: X0 + 12, y: 112, class: 'blade-edge-label', 'data-section': 'T' }, svg).textContent = 'Trailing edge';
-  const ticks = el('g', { class: 'blade-ticks' }, svg);
+  // No text on the drawing (as in the 3D view): the distance is in the header.
   const robot = el('g', { class: 'blade-robot' }, svg);
   el('circle', { r: 9, class: 'blade-robot-halo' }, robot);
   el('rect', { x: -6, y: -4, width: 12, height: 8, rx: 2.5, class: 'blade-robot-body' }, robot);
@@ -107,24 +101,14 @@ export function createBladeView(root) {
     root.querySelector('[data-k="distance"]').textContent = d === null ? '—'
       : d.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
     root.querySelector('[data-k="note"]').textContent = Number.isFinite(length) && length > 0 && d !== null
-      ? ` of ${length} m · ${Math.min(100, Math.round(d / length * 100))} %` : ' from start';
-    tipText.textContent = Number.isFinite(length) && length > 0 ? 'Tip' : 'Tip →';
+      ? ` of ${length} m · ${Math.min(100, Math.round(d / length * 100))} %` : '';
 
     root.dataset.section = known ? section : '';
     if (three) {
-      three.update({ section: known ? section : null, s: d === null ? 0 : Math.min(1, d / span), span,
-        known: Number.isFinite(length) && length > 0 });
+      three.update({ section: known ? section : null, s: d === null ? 0 : Math.min(1, d / span) });
       return;
     }
     for (const [k, cavity] of Object.entries(cavities)) cavity.classList.toggle('active', section === k);
-
-    ticks.replaceChildren();
-    const step = span <= 40 ? 10 : span <= 100 ? 20 : 50;
-    for (let m = 0; m <= span + 1e-6; m += step) {
-      const px = x(m / span * 0.985);
-      el('line', { x1: px, x2: px, y1: 119, y2: 123 }, ticks);
-      el('text', { x: px, y: 131, 'text-anchor': 'middle' }, ticks).textContent = m + ' m';
-    }
 
     const t = d === null ? 0.06 : 0.06 + Math.min(1, d / span) * (0.985 - 0.06);
     const y = TRACK[section] ? TRACK[section](t) : MID;

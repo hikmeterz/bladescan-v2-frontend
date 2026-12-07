@@ -79,16 +79,6 @@ function webGeometry(T, xc) {
   return g;
 }
 
-function label(T, text) {
-  const c = document.createElement('canvas'); c.width = 160; c.height = 44;
-  const x = c.getContext('2d');
-  x.font = '600 26px system-ui, sans-serif'; x.fillStyle = '#9fb2bb'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(text, 80, 22);
-  const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true }));
-  sp.scale.set(0.9, 0.25, 1);
-  return sp;
-}
-
 export function createBlade3D(host) {
   const T = window.THREE;
   if (!T) return null;
@@ -184,11 +174,9 @@ export function createBlade3D(host) {
   pin.scale.set(0.32, 0.48, 1); pin.center.set(0.5, 0); scene.add(pin);
   scene.add(robot);
 
-  const ticks = new T.Group(); scene.add(ticks);
-  const rootLabel = label(T, 'Root'); scene.add(rootLabel);
-  const tipLabel = label(T, 'Tip'); scene.add(tipLabel);
-
-  const state = { s: 0, target: 0, section: null, span: 20, anim: 0 };
+  // No text in the scene (no root/tip names, no metre scale): the distance is
+  // shown above the view.
+  const state = { s: 0, target: 0, section: null, anim: 0 };
   const along = s => S_START + s * (S_END - S_START);
   const robotPos = (s, section) => {
     const [x, y, z] = surf(along(s), PATH_XC[section] ?? 0.37, false, WALL);
@@ -205,15 +193,12 @@ export function createBlade3D(host) {
     camera.position.set(LEN * 0.5, 7.4, 4.6);
     camera.lookAt(TARGET);
     if (renderer.domElement.width) fit();
-    rootLabel.position.set(-0.55, 0.15, 0);
-    tipLabel.position.set(LEN + 0.25, 0.25, 0);
   }
 
   // Move the camera along its line of sight until the whole blade just fits.
   const TARGET = new T.Vector3(LEN * 0.5, -0.15, 0);
   const outlinePts = [];
   for (let i = 0; i <= 12; i++) for (const xc of [0, 1]) for (const up of [true, false]) outlinePts.push(new T.Vector3(...surf(i / 12, xc, up)));
-  outlinePts.push(new T.Vector3(-0.95, 0.15, 0), new T.Vector3(LEN + 0.4, 0, 0));   // room for the root/tip labels
   function fit() {
     const dir = camera.position.clone().sub(TARGET);
     for (let k = 0; k < 4; k++) {
@@ -264,18 +249,6 @@ export function createBlade3D(host) {
     state.anim = requestAnimationFrame(step);
   }
 
-  function setTicks(span, section) {
-    ticks.traverse(o => o.material?.map?.dispose());
-    ticks.clear();
-    const step = span <= 40 ? 10 : span <= 100 ? 20 : 50;
-    for (let m = 0; m <= span + 1e-6; m += step) {
-      const [x] = surf(along(m / span), 0.5, false);
-      const sp = label(T, m + ' m');
-      sp.position.set(x, -0.55, section === 'T' ? 0.9 : -0.65);   // one straight row in front of the blade
-      ticks.add(sp);
-    }
-  }
-
   function setFloor(section) {
     floor.traverse(o => o.geometry?.dispose());
     floor.clear();
@@ -285,12 +258,11 @@ export function createBlade3D(host) {
   }
 
   return {
-    update({ section, s, span, known }) {
+    // s: robot position as a fraction of the drawn span (0..1).
+    update({ section, s }) {
       const changed = section !== state.section;
       state.section = section;
       if (changed) { placeCamera(section); setFloor(section); state.s = s; }
-      if (span !== state.span || changed) { state.span = span; setTicks(span, section); }
-      tipLabel.visible = known;
       state.target = s;
       if (changed) draw(); else animate();
     },

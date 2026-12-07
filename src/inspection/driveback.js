@@ -20,7 +20,7 @@ function ensureStyle() {
   .driveback-panel button{padding:7px 12px;font-size:12px}
   .driveback-panel .msg{flex-basis:100%;margin:0;color:#b42318}
   .driveback-panel .msg:empty{display:none}
-  body.drive-back #photo-button,body.drive-back #finish-button,body.drive-back #cancel-button{display:none}`;
+  body.drive-back #photo-button,body.drive-back #finish-button{display:none}`;
   document.head.append(style);
 }
 

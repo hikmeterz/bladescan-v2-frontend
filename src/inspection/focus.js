@@ -42,12 +42,10 @@ export function mountDriveFocus({ teleop }) {
   setSide(load(SIDE_KEY) === 'left' ? 'left' : 'right');
   if (load(KEY) === '1') set(true);
 
-  // Mirror of the status chip (state, distance, tone) for the overlay.
+  // State and distance are written by view.js; only the status tone is mirrored.
   return {
     render() {
       if (hud.hidden) return;
-      $('focus-state').textContent = $('inspection-state').textContent;
-      $('focus-distance').textContent = $('distance-value').textContent;
       $('focus-dot').dataset.tone = $('status-dot').dataset.tone || '';
     },
   };

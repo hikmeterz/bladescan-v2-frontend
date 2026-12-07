@@ -56,18 +56,18 @@ export function createView({ session, dialog, preview }) {
 
   function render() {
     const s = session, c = s.current(), camera = s.camera, camFresh = s.cameraFresh();
-    $('distance-label').textContent = c && TERMINAL.has(c.state) ? 'Final distance' : 'Distance';
-    $('distance-value').textContent = s.inspectionFresh() && c && c.state !== 'unknown' ? number(c.distance_m) : '—';
-    $('inspection-state').textContent = !s.inspectionFresh() ? 'Unavailable' : LABELS[c?.state] || 'No inspection';
+    // State and distance are shown in the drive-focus overlay; on the deck the
+    // distance is in the blade view and the state in Inspection info.
+    $('focus-distance').textContent = s.inspectionFresh() && c && c.state !== 'unknown' ? number(c.distance_m) : '—';
+    $('focus-state').textContent = !s.inspectionFresh() ? 'Unavailable' : LABELS[c?.state] || 'No inspection';
     $('inspection-message').textContent = message(c);
 
     const controlReady = !s.pending && !s.uncertain && s.inspectionFresh() && s.active() && c?.state !== 'unknown'
       && !c?.control && s.robotFresh() && s.robot?.rosbridgeConnected;
     $('finish-button').disabled = !controlReady || !['recording', 'traversing'].includes(c?.stage);
-    $('cancel-button').disabled = !controlReady || !['preparing', 'recording', 'traversing'].includes(c?.stage);
     $('photo-button').disabled = !controlReady || s.user.role === 'viewer' || s.photoPending || !!s.photoWaitId
       || !camFresh || camera?.state !== 'recording' || camera?.recording !== true || camera?.photo_busy || s.photoCommandBusy();
-    $('photo-button').textContent = s.photoPending || camera?.photo_busy ? 'Taking photo…' : 'Take photo';
+    $('photo-label').textContent = s.photoPending || camera?.photo_busy ? 'Taking photo…' : 'Take photo';
     // Tag: only once the camera has confirmed native recording (the robot
     // reports its start time; older robot software does not, so Tag stays off).
     $('tag-button').disabled = !controlReady || s.user.role === 'viewer' || s.tagPending

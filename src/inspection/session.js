@@ -122,7 +122,8 @@ export class InspectionSession extends EventTarget {
     if (this.photoWaitId && this.camera?.inspection_id === this.current()?.inspection_id
         && photo?.request_id === this.photoWaitId && PHOTO_DONE.has(photo.state)) {
       this.photoWaitId = null;
-      this.notice = photo.message || '';
+      // A successful photo needs no message ("Photo saved …"); failures are shown.
+      this.notice = photo.state === 'completed' ? '' : photo.message || '';
     }
   }
 }

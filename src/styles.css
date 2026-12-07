@@ -81,21 +81,31 @@ button:disabled{cursor:not-allowed}
 
 /* center column */
 .center{display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0;max-width:640px;width:100%;justify-self:center}
-.inspection-actions{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr;gap:10px}
+.inspection-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .action{height:46px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font-size:14px;font-weight:600}
 .action:hover:not(:disabled){filter:brightness(1.15)}
 .action:disabled{opacity:.4}
-.action.cancel{background:var(--danger-bg);border-color:#6b3a3a;color:#ffd7d2}
+.action.stop{background:#a8322c;border-color:#d4574f;color:#fff}
 .action.photo{background:#176b68;border-color:#2a8f8a;color:#fff}
+/* Button with an icon before its label (Take photo). */
+.action.icon{display:flex;align-items:center;justify-content:center;gap:8px}
+.action.icon svg{width:20px;height:20px;flex:none}
 .action.finish{background:#1f7a60;border-color:#3fb08c;color:#effff8}
 .action.tag{background:#3a3220;border-color:#8a6d2a;color:#ffe6a8}
 .status-row{display:flex;gap:10px}
 .status-chip{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden}
 .status-chip:hover{border-color:var(--line-2)}
 .status-chip strong{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
-.status-chip #inspection-state{color:var(--text);font-weight:600}
-.status-chip .sep{width:1px;height:16px;background:var(--line-2)}
-.status-chip .chevron{margin-left:auto;font-size:18px;color:var(--muted)}
+.status-chip #hardware-summary{flex:none;color:var(--text);font-weight:600}
+.status-chip .more{flex:none;margin-left:auto;font-size:20px;line-height:1;color:var(--muted);letter-spacing:1px}
+/* Devices fitted on this robot: green badge working, red badge problem (inspection/hardware.js).
+   Compact so all five fit; if the bar is still too narrow only the badge list is clipped. */
+.device-pills{display:flex;gap:4px;min-width:0;overflow:hidden}
+.device{flex:none;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:600;
+  color:#d6fff0;background:#16473a;border:1px solid #2f9d78}
+.device::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 5px var(--accent)}
+.device[data-state="error"]{color:#ffdcd8;background:#4a1d1d;border-color:#c4504a}
+.device[data-state="error"]::before{background:#ff5a52;box-shadow:0 0 6px #ff5a52}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
 .dot[data-tone="ok"]{background:var(--accent)}
 .dot[data-tone="warn"]{background:#f2b84b}
@@ -166,10 +176,6 @@ dialog::backdrop{background:#041017a6;backdrop-filter:blur(3px)}
 .blade-cavity.active{fill:rgba(61,220,151,.13);stroke:rgba(61,220,151,.45);stroke-width:1}
 .blade-spar{fill:none;stroke:#3c5560;stroke-width:1.5;stroke-dasharray:4 3}
 .blade-root{fill:#16252b;stroke:var(--line-2)}
-.blade-end,.blade-edge-label,.blade-ticks text{fill:var(--muted);font-size:9px;font-family:inherit}
-.blade-edge-label{fill:var(--faint);font-size:8.5px;letter-spacing:.04em;text-transform:uppercase}
-.blade-view[data-section="L"] .blade-edge-label[data-section="L"],.blade-view[data-section="M"] .blade-edge-label[data-section="M"],.blade-view[data-section="T"] .blade-edge-label[data-section="T"]{fill:var(--accent)}
-.blade-ticks line{stroke:var(--faint)}
 .blade-travel{fill:rgba(61,220,151,.55);transition:width .6s ease,y .3s}
 .blade-robot{transition:transform .6s ease}
 .blade-robot-halo{fill:rgba(61,220,151,.18)}

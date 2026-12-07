@@ -104,6 +104,5 @@ export function mountCommands({ session, teleop, refresh }) {
 
   $('tag-button').addEventListener('click', tag);
   $('finish-button').addEventListener('click', () => command('finish'));
-  $('cancel-button').addEventListener('click', () => command('cancel'));
   $('photo-button').addEventListener('click', photo);
 }
