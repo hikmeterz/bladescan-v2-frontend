@@ -1,3 +1,6 @@
+import { blockLongPressMenus } from './lib/touch.js';
+
+blockLongPressMenus();
 const form=document.querySelector('form'),message=document.querySelector('#message'),button=document.querySelector('#submit');
 fetch('/api/auth/me',{cache:'no-store'}).then(r=>{if(r.ok)location.replace('/dashboard');}).catch(()=>{});
 form.addEventListener('submit',async e=>{

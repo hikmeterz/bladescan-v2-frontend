@@ -10,9 +10,11 @@ import { startHardwareStatus } from './hardware.js';
 import { mountDriveBack } from './driveback.js';
 import { mountDriveFocus } from './focus.js';
 import { installBackGuard, leavePage } from './back-guard.js';
+import { blockLongPressMenus } from '../lib/touch.js';
 
 // Live inspection screen entry point: wires the session poll to the view,
 // teleop, preview, commands and deck controls.
+blockLongPressMenus();
 const { user } = await api.me();
 const session = new InspectionSession({ user });
 const dialog = $('inspection-dialog');

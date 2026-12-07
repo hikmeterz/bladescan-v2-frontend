@@ -9,8 +9,10 @@ import { createRobotStatus } from './robot-status.js';
 import { openDetails } from './details.js';
 import { openInspectionProgress } from './progress.js';
 import { createSelection } from './selection.js';
+import { blockLongPressMenus } from '../lib/touch.js';
 
 // Dashboard entry point: builds each page section and connects them.
+blockLongPressMenus();
 let me = null;
 const getMe = () => me;
 

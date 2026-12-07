@@ -233,3 +233,6 @@ body.drive-back .focus-photo #photo-button,body.drive-back .focus-photo #tag-but
 .focus-button#focus-swap{flex:0 0 52px;font-size:18px}
 .focus-button:hover{color:var(--text)}
 @media (max-width:860px){.focus-info{width:min(220px,40vw)}}
+/* Tablet: no long-press text selection or image/link dragging (menus: src/lib/touch.js).
+   Form fields stay selectable so text can be edited and pasted. */
+@media (hover:none) and (pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}img,a{-webkit-user-drag:none}}
