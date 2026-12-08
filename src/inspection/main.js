@@ -10,6 +10,7 @@ import { startHardwareStatus } from './hardware.js';
 import { mountDriveBack } from './driveback.js';
 import { mountDriveFocus } from './focus.js';
 import { mountCameraToggle } from './camera-toggle.js';
+import { mountCaptureGuide } from './capture-guide.js';
 import { installBackGuard, leavePage } from './back-guard.js';
 import { blockLongPressMenus } from '../lib/touch.js';
 
@@ -20,6 +21,7 @@ const { user } = await api.me();
 const session = new InspectionSession({ user });
 const dialog = $('inspection-dialog');
 const preview = createPreview(session);
+mountCaptureGuide({ image: $('camera-feed'), svg: $('capture-guide') });
 const view = createView({ session, dialog, preview });
 const teleop = createTeleop({ session, isBlocked: () => dialog.open, getSource: () => preview.source() });
 let focus = null, cameraToggle = null;

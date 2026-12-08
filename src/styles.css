@@ -34,6 +34,13 @@ button:disabled{cursor:not-allowed}
 .live-stage{position:relative;min-height:0;background:#070d10}
 .camera-viewport{position:absolute;inset:0;overflow:hidden}
 .camera-viewport img{display:block;width:100%;height:100%;object-fit:contain}
+/* Capture guide (inspection/capture-guide.js): same box as the picture, so its viewBox
+   lines up with the "contain" fit; only over the Insta360 picture. */
+.capture-guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#camera-feed[hidden]~.capture-guide,#camera-feed[data-source="webcam"]~.capture-guide{display:none}
+.capture-guide rect{fill:none;stroke-linejoin:round}
+.capture-guide .edge{stroke:rgba(0,0,0,.9)}
+.capture-guide .line{stroke:rgba(0,255,100,.9)}
 .empty-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);background:radial-gradient(ellipse at 50% 45%,#1a2a31,#070d10 70%)}
 .empty-icon{font-size:42px;color:#4f6f7a}
 .empty-state h1{font-size:17px;font-weight:500;margin:10px 0 4px;color:#c7d6dc}
