@@ -723,3 +723,9 @@ main.workspace.viewport-dashboard {
   input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
   img, a { -webkit-user-drag: none; }
 }
+
+/* Edit inspection dialog (dashboard/edit-inspection.js) */
+#edit-inspection { width: min(480px, 94vw); }
+#edit-inspection .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+#edit-inspection .edit-warning { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: #fff7e6; border: 1px solid #f0d49b; color: #8a5a00; font-size: 13px; }
+#edit-inspection .edit-warning:empty { display: none; }

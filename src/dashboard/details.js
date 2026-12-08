@@ -6,6 +6,7 @@ import { pill } from './status.js';
 import { openViewer, thumbOf, cropUrl } from './media-viewer.js';
 import { confirmDelete } from './confirm-delete.js';
 import { cameraDeletionText, deleteInspection } from './delete-inspection.js';
+import { editInspection } from './edit-inspection.js';
 import { recoveryBlocks } from './recovery.js';
 import { failureReason } from '../lib/failure.js';
 
@@ -44,7 +45,7 @@ function ensureStyle() {
   .media-state[data-state=jetson]{background:#e8f5ec;color:#267244}
   .media-state[data-state=active]{background:#e7f2fc;color:#2a6798}
   .media-state[data-state=error]{background:#fff0e4;color:#a56422}
-  .delete-zone{margin-top:22px;padding-top:14px;border-top:1px solid #edf0f4;display:flex;justify-content:flex-end}
+  .delete-zone{margin-top:22px;padding-top:14px;border-top:1px solid #edf0f4;display:flex;justify-content:flex-end;gap:10px}
   .tech-details{margin-top:18px;font-size:12px;color:#41546b}
   .tech-details summary{cursor:pointer;font-weight:600;color:#24364b}
   .tech-details p{margin:8px 0 4px}
@@ -179,9 +180,24 @@ function section(heading, note, items, media, empty) {
   return box;
 }
 
-// Permanent deletion of the inspection (camera files, Jetson folder and records).
-function deleteSection(r, media, usb, dialog) {
+// Correcting a finished inspection's plant/turbine/blade/section (edit-inspection.js).
+const EDITABLE_STATES = new Set(['succeeded', 'aborted', 'canceled', 'not_sent']);
+function editButton(r, usb, reload) {
+  const button = node('button', 'Edit…');
+  button.type = 'button';
+  button.addEventListener('click', async () => {
+    if (await editInspection(r, { exportedToUsb: usb?.state === 'ready' })) {
+      reload();
+      document.dispatchEvent(new CustomEvent('inspections-changed'));
+    }
+  });
+  return button;
+}
+
+// Edit and permanent deletion of the inspection (camera files, Jetson folder and records).
+function deleteSection(r, media, usb, dialog, reload) {
   const box = node('section', undefined, 'media-section delete-zone');
+  if (EDITABLE_STATES.has(r.state)) box.append(editButton(r, usb, reload));
   const button = node('button', 'Delete inspection…', 'danger-outline');
   button.type = 'button';
   button.addEventListener('click', async () => {
@@ -246,7 +262,7 @@ async function load(id, dialog) {
     }
     const technical = technicalSection(d);
     if (technical) body.push(technical);
-    if (document.body.dataset.role !== 'viewer') body.push(deleteSection(r, media, d.usb_upload, dialog));
+    if (document.body.dataset.role !== 'viewer') body.push(deleteSection(r, media, d.usb_upload, dialog, () => load(id, dialog)));
     $('detail-body').replaceChildren(...body);
     dialog.scrollTop = top;
     // While files are coming down, refresh their states every few seconds.
