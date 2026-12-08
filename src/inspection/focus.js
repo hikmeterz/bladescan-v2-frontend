@@ -2,9 +2,10 @@ import { $ } from '../lib/dom.js';
 
 // Drive focus (tablet): the control deck folds away below the screen, the live
 // view takes the whole stage, and the driving controls float over the video.
-// The joystick, speed slider and photo button are MOVED (not copied) between
-// the deck and the overlay, so teleop and its safety checks stay exactly the
-// same. Driving is stopped on every switch.
+// The joystick, speed slider, all-lights slider and photo/tag buttons are MOVED
+// (not copied) between the deck and the overlay, so teleop, the LED control and
+// their checks stay exactly the same. Driving is stopped on every switch. The
+// overlay's own camera switch lives in camera-toggle.js.
 const KEY = 'bladescan.driveFocus', SIDE_KEY = 'bladescan.driveFocusSide';
 const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -13,6 +14,7 @@ export function mountDriveFocus({ teleop }) {
   const consoleEl = $('console'), hud = $('focus-hud'), toggle = $('deck-toggle');
   // Elements that move, and the overlay slot each one goes to.
   const moving = [
+    [$('led-sliders').querySelector('[data-channel="all"]'), $('focus-drive')],
     [$('speed-level').closest('.vslider'), $('focus-drive')],
     [$('drive-stick'), $('focus-drive')],
     [$('tag-button'), $('focus-photo')],

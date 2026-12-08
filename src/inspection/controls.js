@@ -101,9 +101,12 @@ function radioGroup(group, key, onChange) {
   if (key) try { saved = localStorage.getItem(key); } catch {}
   select(buttons.find(b => b.dataset.value === saved && !b.disabled)
     || buttons.find(b => b.getAttribute('aria-checked') === 'true'), false);
+  const byValue = value => buttons.find(b => b.dataset.value === value);
   return {
     value: () => buttons.find(b => b.getAttribute('aria-checked') === 'true')?.dataset.value,
-    select: value => select(buttons.find(b => b.dataset.value === value)),
+    select: value => select(byValue(value)),
+    // False when the choice is missing or disabled (e.g. the webcam is unplugged).
+    isEnabled: value => !!byValue(value) && !byValue(value).disabled,
   };
 }
 
@@ -169,4 +172,5 @@ export function mountControls(session) {
 
   // The device count in the status bar is drawn by hardware.js.
   setInterval(() => renderRec(session), 500);
+  return { cameras };
 }

@@ -9,6 +9,7 @@ import { mountControls } from './controls.js';
 import { startHardwareStatus } from './hardware.js';
 import { mountDriveBack } from './driveback.js';
 import { mountDriveFocus } from './focus.js';
+import { mountCameraToggle } from './camera-toggle.js';
 import { installBackGuard, leavePage } from './back-guard.js';
 import { blockLongPressMenus } from '../lib/touch.js';
 
@@ -21,13 +22,14 @@ const dialog = $('inspection-dialog');
 const preview = createPreview(session);
 const view = createView({ session, dialog, preview });
 const teleop = createTeleop({ session, isBlocked: () => dialog.open, getSource: () => preview.source() });
-let focus = null;
-const refresh = () => { view.render(); teleop.syncUi(); focus?.render(); };
+let focus = null, cameraToggle = null;
+const refresh = () => { view.render(); teleop.syncUi(); focus?.render(); cameraToggle?.render(); };
 
 mountCommands({ session, teleop, refresh });
-mountControls(session);
+const { cameras } = mountControls(session);
 mountDriveBack({ session, teleop, preview });
 focus = mountDriveFocus({ teleop });
+cameraToggle = mountCameraToggle({ button: $('focus-camera'), cameras, preview, session });
 const stopHardware = startHardwareStatus();
 
 // Inspection information dialog: driving stops while it is open.

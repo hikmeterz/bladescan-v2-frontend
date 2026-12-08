@@ -223,22 +223,28 @@ dialog::backdrop{background:#041017a6;backdrop-filter:blur(3px)}
 .focus-hud>*{pointer-events:auto;position:absolute;bottom:var(--pad);border-radius:18px;background:#0b1215b8;border:1px solid #2d454fb0;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 24px #0007}
 .focus-drive{right:16px;display:flex;align-items:flex-end;gap:16px;padding:12px 16px;user-select:none;-webkit-user-select:none}
-.focus-info{left:16px;display:flex;flex-direction:column;gap:10px;padding:12px;width:clamp(200px,24vw,260px)}
+.focus-info{left:16px;display:flex;flex-direction:column;gap:10px;padding:12px;width:clamp(240px,28vw,300px)}
 .focus-hud[data-side="left"] .focus-drive{right:auto;left:16px}
 .focus-hud[data-side="left"] .focus-info{left:auto;right:16px}
 .focus-status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden}
 .focus-status #focus-state{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .focus-status strong{margin-left:auto;color:var(--accent);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
 .focus-status .sep{width:1px;height:16px;background:var(--line-2);flex:none}
-.focus-photo{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
-.focus-photo:empty{display:none}
-body.drive-back .focus-photo #photo-button,body.drive-back .focus-photo #tag-button{display:none}
+.focus-photo{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+/* Drive back: no photo or tag, and the view is fixed to the webcam (camera-toggle.js). */
+body.drive-back .focus-photo{display:none}
+.focus-photo .camera-toggle{order:3;color:#cfdde2}
+.focus-photo .camera-toggle[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 .focus-photo .action{width:100%;height:52px;font-size:15px}
 .focus-buttons{display:flex;gap:8px}
 .focus-button{flex:1;height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:#cfdde2;font-size:13px;font-weight:600}
 .focus-button#focus-swap{flex:0 0 52px;font-size:18px}
 .focus-button:hover{color:var(--text)}
-@media (max-width:860px){.focus-info{width:min(220px,40vw)}}
+@media (max-width:860px){.focus-info{width:min(260px,44vw)}}
+/* All-lights slider: "All" in the deck, "Lights" in the overlay next to the speed slider. */
+.vslider .focus-label,.focus-drive .vslider .deck-label{display:none}
+.focus-drive .vslider .focus-label{display:inline}
+.focus-drive .vslider.all{border-left:0;margin-left:0}
 /* Tablet: no long-press text selection or image/link dragging (menus: src/lib/touch.js).
    Form fields stay selectable so text can be edited and pasted. */
 @media (hover:none) and (pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}img,a{-webkit-user-drag:none}}

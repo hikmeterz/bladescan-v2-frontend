@@ -30,7 +30,7 @@
     <div id="focus-hud" class="focus-hud" data-side="right" hidden>
       <div class="focus-info">
         <div class="focus-status" role="status"><span id="focus-dot" class="dot" aria-hidden="true"></span><span id="focus-state">—</span><span class="sep" aria-hidden="true"></span><strong><span id="focus-distance">—</span> m</strong></div>
-        <div id="focus-photo" class="focus-photo"></div>
+        <div id="focus-photo" class="focus-photo"><button id="focus-camera" class="action camera-toggle" type="button" aria-pressed="false">Webcam</button></div>
         <div class="focus-buttons">
           <button id="focus-exit" class="focus-button" type="button" aria-controls="deck">▴ Controls</button>
           <button id="focus-swap" class="focus-button" type="button" aria-label="Move the joystick to the other side" title="Move the joystick to the other side">⇄</button>
@@ -59,7 +59,7 @@
           <label class="vslider" data-channel="b"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="LED 2 brightness" aria-orientation="vertical" disabled><span>L2</span></label>
           <label class="vslider" data-channel="c"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="LED 3 brightness" aria-orientation="vertical" disabled><span>L3</span></label>
           <label class="vslider" data-channel="d"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="LED 4 brightness" aria-orientation="vertical" disabled><span>L4</span></label>
-          <label class="vslider all" data-channel="all"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="All LEDs brightness" aria-orientation="vertical" disabled><span>All</span></label>
+          <label class="vslider all" data-channel="all"><output>—</output><input type="range" min="0" max="20" step="1" value="0" aria-label="All LEDs brightness" aria-orientation="vertical" disabled><span><span class="deck-label">All</span><span class="focus-label">Lights</span></span></label>
         </div>
       </div>
     </div>
