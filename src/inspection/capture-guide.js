@@ -1,6 +1,9 @@
 // Capture guide: a green box in the middle of each Insta360 lens, showing the
-// operator what a 9:16 photo frame takes from that lens (as in BladeScan v1,
-// grstech-bladescan-APP-UI/src/components/imagestream.jsx).
+// operator what a photo frame takes from that lens (as in BladeScan v1,
+// grstech-bladescan-APP-UI/src/components/imagestream.jsx). Every photo's
+// front/rear lens crops are cut from exactly this area by the backend; the
+// geometry is defined there (backend src/media/captureGuide.js) and the two
+// numbers below must stay equal to it.
 //
 // The preview shows the two lenses side by side as the camera sends them
 // (mounted on its side, so not rotated as v1 did); the box is therefore upright

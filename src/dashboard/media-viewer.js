@@ -1,12 +1,19 @@
 import { node } from '../lib/dom.js';
 import { mb } from '../lib/format.js';
 
-// Full-screen viewer for an inspection's media: photos (zoomable) and the
-// preview video (plays in the browser). A filmstrip and the arrow keys move
-// between items.
-const KIND_LABEL = { photo: 'Photo', preview: 'Preview video' };
-export const thumbUrl = asset => `/api/assets/${asset.id}/thumbnail.jpg`;
+// Full-screen viewer for an inspection's media: photos and their lens crops
+// (zoomable) and the preview video (plays in the browser). A filmstrip and the
+// arrow keys move between items. An item is { name, kind, size, asset } and may
+// bring its own image addresses (thumb, file) and badge, as lens crops do.
+const KIND_LABEL = { photo: 'Photo', crop: 'Lens crop', preview: 'Preview video' };
+const IMAGE_KINDS = new Set(['photo', 'crop']);
+const thumbUrl = asset => `/api/assets/${asset.id}/thumbnail.jpg`;
 const fileUrl = asset => `/api/assets/${asset.id}`;
+// Front/rear lens crop of a photo asset (backend media/lensCrops.js).
+export const cropUrl = (asset, lens, reduced = false) =>
+  `/api/assets/${asset.id}/crops/${lens}${reduced ? '/thumbnail' : ''}.jpg`;
+export const thumbOf = item => item.thumb || thumbUrl(item.asset);
+const fileOf = item => item.file || fileUrl(item.asset);
 
 function ensureStyle() {
   if (document.getElementById('media-viewer-style')) return;
@@ -55,8 +62,8 @@ function image(src, alt, className) {
   return img;
 }
 
-function badge(kind) {
-  return { photo: 'PHOTO', preview: '▶ PREVIEW' }[kind];
+function badge(item) {
+  return item.badge || { photo: 'PHOTO', preview: '▶ PREVIEW' }[item.kind];
 }
 
 export function openViewer(items, start = 0) {
@@ -108,7 +115,7 @@ export function openViewer(items, start = 0) {
     const b = node('button', undefined, 'mv-thumb');
     b.type = 'button';
     b.title = item.name;
-    b.append(image(thumbUrl(item.asset), item.name), node('span', badge(item.kind)));
+    b.append(image(thumbOf(item), item.name), node('span', badge(item)));
     b.addEventListener('click', () => show(i));
     strip.append(b);
     return b;
@@ -124,8 +131,8 @@ export function openViewer(items, start = 0) {
     meta.textContent = [KIND_LABEL[item.kind], item.size ? mb(item.size) : ''].filter(Boolean).join(' · ');
     count.textContent = `${i + 1} / ${items.length}`;
     let content;
-    if (item.kind === 'photo') {
-      content = image(thumbUrl(item.asset), item.name, 'mv-photo');
+    if (IMAGE_KINDS.has(item.kind)) {
+      content = image(thumbOf(item), item.name, 'mv-photo');
       content.addEventListener('click', e => {
         const r = content.getBoundingClientRect();
         content.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
@@ -135,7 +142,7 @@ export function openViewer(items, start = 0) {
       content = node('video');
       content.controls = true;
       content.autoplay = true;
-      content.src = fileUrl(item.asset);
+      content.src = fileOf(item);
     }
     stage.replaceChildren(prev, content, next);
     prev.disabled = i === 0;
@@ -143,10 +150,10 @@ export function openViewer(items, start = 0) {
     thumbs.forEach((b, n) => b.setAttribute('aria-current', String(n === i)));
     thumbs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const original = node('a', 'Download original ↗');
-    original.href = fileUrl(item.asset);
+    original.href = fileOf(item);
     original.target = '_blank';
     original.rel = 'noopener';
-    foot.replaceChildren(node('span', item.kind === 'photo' ? 'Shown at reduced size · click to zoom' : ' '), original);
+    foot.replaceChildren(node('span', IMAGE_KINDS.has(item.kind) ? 'Shown at reduced size · click to zoom' : ' '), original);
   }
 
   dialog.onkeydown = e => {

@@ -3,7 +3,7 @@ import { $, node } from '../lib/dom.js';
 import { date, mb, plural } from '../lib/format.js';
 import { send as request } from '../lib/api.js';
 import { pill } from './status.js';
-import { openViewer, thumbUrl } from './media-viewer.js';
+import { openViewer, thumbOf, cropUrl } from './media-viewer.js';
 import { confirmDelete } from './confirm-delete.js';
 import { cameraDeletionText, deleteInspection } from './delete-inspection.js';
 import { recoveryBlocks } from './recovery.js';
@@ -86,6 +86,16 @@ function stateOf(name, asset, downloads) {
   return { key: 'camera', label: 'On camera' };
 }
 
+// Front and rear lens crops of a photo on the Jetson: the green guide area of
+// each lens, made by the backend (media/lensCrops.js) when the photo was downloaded.
+const LENS_LABEL = { front: 'Front lens', rear: 'Rear lens' };
+function lensCrops(photo) {
+  return Object.entries(LENS_LABEL).map(([lens, label]) => ({
+    name: photo.name.replace(/\.[^.]+$/, `_${lens}.jpg`), kind: 'crop', badge: lens.toUpperCase(),
+    asset: photo.asset, thumb: cropUrl(photo.asset, lens, true), file: cropUrl(photo.asset, lens),
+    detail: label, state: { key: 'jetson', label: 'On Jetson' } }));
+}
+
 // Expected camera files (from the recording's file list) merged with what is
 // on the Jetson. Older inspections without a file list show their assets only.
 function collectMedia(d) {
@@ -105,10 +115,11 @@ function collectMedia(d) {
     name: fileName(a.relative_path) || 'preview.mp4', asset: a, kind: 'preview', size: a.size_bytes,
     state: { key: 'jetson', label: 'On Jetson' } }));
   const videos = files.filter(f => f.kind === 'insv'), photos = files.filter(f => f.kind === 'photo');
-  // The viewer shows photos and the preview. Original .insv videos (8K, both lenses)
-  // are listed with a download link only: they play in Insta360 Studio.
-  const viewable = [...photos, ...previews].filter(f => f.asset);
-  return { files, videos, photos, previews, viewable, downloading: files.some(f => f.state.key === 'active') };
+  const crops = photos.filter(f => f.asset).flatMap(lensCrops);
+  // The viewer shows photos, their lens crops and the preview. Original .insv videos
+  // (8K, both lenses) are listed with a download link only: they play in Insta360 Studio.
+  const viewable = [...photos, ...crops, ...previews].filter(f => f.asset);
+  return { files, videos, photos, crops, previews, viewable, downloading: files.some(f => f.state.key === 'active') };
 }
 
 function summary(media, usb) {
@@ -132,9 +143,9 @@ function card(item, media) {
     const img = node('img');
     img.loading = 'lazy';
     img.alt = '';
-    img.src = thumbUrl(item.asset);
+    img.src = thumbOf(item);
     img.addEventListener('error', () => img.replaceWith(node('span', item.kind === 'photo' ? 'Photo' : 'Video', 'media-placeholder')));
-    open.append(img, node('span', { photo: 'PHOTO', insv: '360° INSV', preview: 'PREVIEW MP4' }[item.kind], 'media-badge'));
+    open.append(img, node('span', item.badge || { photo: 'PHOTO', insv: '360° INSV', preview: 'PREVIEW MP4' }[item.kind], 'media-badge'));
     if (item.kind === 'preview') open.append(node('span', '▶', 'media-play'));
     open.setAttribute('aria-label', 'Open ' + item.name);
     open.addEventListener('click', () => openViewer(media.viewable, media.viewable.indexOf(item)));
@@ -145,7 +156,7 @@ function card(item, media) {
   const footer = node('footer');
   const state = node('span', item.state.label, 'media-state');
   state.dataset.state = item.state.key;
-  footer.append(node('strong', item.name), state, node('small', item.size ? mb(item.size) : 'Size not known yet'));
+  footer.append(node('strong', item.name), state, node('small', item.detail || (item.size ? mb(item.size) : 'Size not known yet')));
   if (item.kind === 'insv' && item.asset) {
     const download = node('a', 'Download ↗');
     download.href = '/api/assets/' + item.asset.id;
@@ -227,6 +238,7 @@ async function load(id, dialog) {
     const top = dialog.scrollTop;
     const body = [grid, summary(media, d.usb_upload),
       section('Photos', 'Both lenses in one image · click to view', media.photos, media, 'No photos were taken.'),
+      ...(media.crops.length ? [section('Lens crops', 'Green guide area of each lens, as framed on the inspection screen', media.crops, media, '')] : []),
       section('Videos', 'Original 360° recordings (.insv) · play in Insta360 Studio', media.videos, media, 'No videos.')];
     body.splice(1, 0, ...recoveryBlocks(d, () => load(id, dialog)));
     if (media.previews.length) {
