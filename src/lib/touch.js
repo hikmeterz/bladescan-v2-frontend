@@ -1,9 +1,16 @@
 // Tablet behaviour: a long press must not open Chrome's own menus ("Open image
 // in new tab", "Download image", link menus) or drag images and links around.
 // Only touch/pen presses are blocked, so a mouse right-click on a desktop still
-// works. Form fields keep their menu, so text can still be pasted into them.
+// works. Text fields keep their menu, so text can still be pasted into them;
+// sliders, checkboxes and other inputs do not (the speed slider showed the menu).
 // Long-press text selection is switched off in CSS (portal.css, styles.css).
-const EDITABLE = 'input, textarea, [contenteditable]';
+const TEXT_INPUTS = ['text', 'password', 'search', 'number', 'email', 'tel', 'url'];
+const EDITABLE = [
+  'textarea',
+  '[contenteditable]',
+  'input:not([type])',
+  ...TEXT_INPUTS.map(type => `input[type="${type}"]`),
+].join(', ');
 
 export function blockLongPressMenus() {
   let lastPointer = 'mouse';
