@@ -11,6 +11,8 @@ import { mountDriveBack } from './driveback.js';
 import { mountDriveFocus } from './focus.js';
 import { mountCameraToggle } from './camera-toggle.js';
 import { mountCaptureGuide } from './capture-guide.js';
+import { mountLensView } from './lens-view.js';
+import { UPRIGHT_LENSES } from './lens-layout.js';
 import { installBackGuard, leavePage } from './back-guard.js';
 import { blockLongPressMenus } from '../lib/touch.js';
 
@@ -21,6 +23,13 @@ const { user } = await api.me();
 const session = new InspectionSession({ user });
 const dialog = $('inspection-dialog');
 const preview = createPreview(session);
+if (UPRIGHT_LENSES) {
+  // ?perf=1 shows the lens view's drawing time (load check on the tablet).
+  const stats = new URLSearchParams(location.search).has('perf') ? $('lens-stats') : null;
+  if (stats) stats.hidden = false;
+  $('camera-viewport').classList.add('upright-lenses');
+  mountLensView({ image: $('camera-feed'), canvas: $('camera-canvas'), stats });
+}
 mountCaptureGuide({ image: $('camera-feed'), svg: $('capture-guide') });
 const view = createView({ session, dialog, preview });
 const teleop = createTeleop({ session, isBlocked: () => dialog.open, getSource: () => preview.source() });

@@ -5,12 +5,14 @@
 // geometry is defined there (backend src/media/captureGuide.js) and the two
 // numbers below must stay equal to it.
 //
-// The preview shows the two lenses side by side as the camera sends them
-// (mounted on its side, so not rotated as v1 did); the box is therefore upright
-// here. It is an SVG drawn in the picture's own pixels (viewBox = frame size),
-// laid over the <img> with the same "contain" fit, so it stays on the same spot
-// in fullscreen, drive focus or any tablet orientation. styles.css hides it
-// while there is no picture or the webcam is shown.
+// In camera pixels the box is upright (the camera lies on its side). When the
+// lenses are shown upright (lens-layout.js, lens-view.js) the box turns with
+// them and lies flat, as in v1. It is an SVG drawn in the picture's own pixels
+// (viewBox = frame size), laid over the picture with the same "contain" fit, so
+// it stays on the same spot in fullscreen, drive focus or any tablet
+// orientation. styles.css hides it while there is no picture or the webcam is shown.
+import { UPRIGHT_LENSES } from './lens-layout.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // Short side of the box as a share of the lens size (v1 value, tuned by eye),
 // and the photo frame's long/short ratio.
@@ -18,11 +20,13 @@ const SHORT_SIDE_RATIO = 0.3;
 const PHOTO_RATIO = 16 / 9;
 
 // The two boxes for a frame of width x height (two square lenses side by side).
-export function guideBoxes(width, height) {
+// Each box turns about its lens centre with the lens, so only its sides swap.
+export function guideBoxes(width, height, upright = UPRIGHT_LENSES) {
   const half = width / 2,
     lens = Math.min(half, height);
-  const w = lens * SHORT_SIDE_RATIO,
-    h = w * PHOTO_RATIO;
+  const short = lens * SHORT_SIDE_RATIO,
+    long = short * PHOTO_RATIO;
+  const [w, h] = upright ? [long, short] : [short, long];
   return [half / 2, half + half / 2].map(cx => ({ x: cx - w / 2, y: height / 2 - h / 2, width: w, height: h }));
 }
 

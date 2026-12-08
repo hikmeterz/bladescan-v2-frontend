@@ -34,6 +34,12 @@ button:disabled{cursor:not-allowed}
 .live-stage{position:relative;min-height:0;background:#070d10}
 .camera-viewport{position:absolute;inset:0;overflow:hidden}
 .camera-viewport img{display:block;width:100%;height:100%;object-fit:contain}
+/* Upright lenses (inspection/lens-view.js): the canvas shows the Insta360 picture with each lens
+   turned upright; the <img> keeps its place and only feeds it. */
+#camera-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
+.upright-lenses #camera-feed[data-source="insta360"]:not([hidden]){visibility:hidden}
+.upright-lenses #camera-feed[data-source="insta360"]:not([hidden])~#camera-canvas{display:block}
+.lens-stats{position:absolute;left:10px;bottom:10px;z-index:3;margin:0;padding:4px 8px;border-radius:6px;background:#000b;color:#cfe;font:12px/1.3 monospace}
 /* Capture guide (inspection/capture-guide.js): same box as the picture, so its viewBox
    lines up with the "contain" fit; only over the Insta360 picture. */
 .capture-guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
