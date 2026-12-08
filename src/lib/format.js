@@ -16,3 +16,5 @@ export function duration(seconds) {
 // Nov 2026; older inspections used numbers 1-4.
 export const SECTION_LABELS = { L: 'Leading edge', M: 'Middle', T: 'Trailing edge' };
 export const sectionLabel = s => SECTION_LABELS[s] || (s ? 'Section ' + s : '—');
+
+export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;

@@ -1,6 +1,7 @@
 import { $, node } from '../lib/dom.js';
 import { send as request } from '../lib/api.js';
 import { confirmDelete } from './confirm-delete.js';
+import { cameraDeletionText, deleteInspection } from './delete-inspection.js';
 
 // Bulk selection: checkboxes on finished inspections and a bar with bulk
 // Download / Export to USB. Each inspection still becomes its own job (and its
@@ -38,18 +39,22 @@ const ACTIONS = {
   delete: {
     label: 'Delete',
     className: 'bulk-delete',
-    confirm(items) {
+    async confirm(items) {
       const notExported = items.filter(r => r.usb_upload?.state !== 'ready').length;
+      const camera = await cameraDeletionText(items.map(r => r.request_id));
       return confirmDelete({
         title: `Delete ${items.length} inspection${items.length === 1 ? '' : 's'}?`,
         items: items.map(r => `${r.plant} / ${r.turbine} / Blade ${r.blade} / Section ${r.section}`),
-        details: 'Their folders on the Jetson and their history are removed permanently. '
-          + 'Files on the camera SD card and on USB drives are not affected.',
-        warning: notExported ? `${notExported} of them have not been exported to USB: the files on the Jetson are the only downloaded copy.` : '',
+        details: `Their folders on the Jetson and their history are removed permanently. ${camera.details} `
+          + 'Files on USB drives are not affected.',
+        warning: [
+          camera.warning,
+          notExported ? `${notExported} of them have not been exported to USB: the files on the Jetson are the only downloaded copy.` : '',
+        ].filter(Boolean).join(' '),
       });
     },
     decide: async () => null,
-    start: id => request(path(id, 'delete'), { confirm: id }),
+    start: id => deleteInspection(id),
   },
 };
 

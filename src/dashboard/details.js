@@ -1,10 +1,11 @@
 import { sectionLabel } from '../lib/format.js';
 import { $, node } from '../lib/dom.js';
-import { date, mb } from '../lib/format.js';
+import { date, mb, plural } from '../lib/format.js';
 import { send as request } from '../lib/api.js';
 import { pill } from './status.js';
 import { openViewer, thumbUrl } from './media-viewer.js';
 import { confirmDelete } from './confirm-delete.js';
+import { cameraDeletionText, deleteInspection } from './delete-inspection.js';
 import { recoveryBlocks } from './recovery.js';
 import { failureReason } from '../lib/failure.js';
 
@@ -14,7 +15,6 @@ import { failureReason } from '../lib/failure.js';
 // Clicking a card that is on the Jetson opens the media viewer.
 const fileName = p => String(p || '').split('/').pop();
 const isPhoto = name => /\.(insp|jpe?g|dng)$/i.test(name);
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function ensureStyle() {
   if (document.getElementById('details-media-style')) return;
@@ -168,7 +168,7 @@ function section(heading, note, items, media, empty) {
   return box;
 }
 
-// Permanent deletion of the inspection (database records and Jetson folder).
+// Permanent deletion of the inspection (camera files, Jetson folder and records).
 function deleteSection(r, media, usb, dialog) {
   const box = node('section', undefined, 'media-section delete-zone');
   const button = node('button', 'Delete inspection…', 'danger-outline');
@@ -176,13 +176,19 @@ function deleteSection(r, media, usb, dialog) {
   button.addEventListener('click', async () => {
     const onJetson = [...media.files.filter(f => f.asset), ...media.previews];
     const bytes = onJetson.reduce((sum, f) => sum + (f.size || 0), 0);
+    button.disabled = true;
+    const camera = await cameraDeletionText([r.request_id]);
+    button.disabled = false;
     const ok = await confirmDelete({
       title: 'Delete this inspection?',
       items: [`${r.plant} / ${r.turbine} / Blade ${r.blade} / ${sectionLabel(r.section)}`],
       details: `Its folder on the Jetson (${plural(onJetson.length, 'media file')}${bytes ? ', ' + mb(bytes) : ''}, plus recording data) `
-        + 'and its history are removed permanently. Files on the camera SD card and on USB drives are not affected.',
-      warning: usb?.state === 'ready' ? '' : 'This inspection has not been exported to USB: the files on the Jetson are the only downloaded copy.',
-      run: () => request(`/api/inspections/${r.request_id}/delete`, { confirm: r.request_id }),
+        + `and its history are removed permanently. ${camera.details} Files on USB drives are not affected.`,
+      warning: [
+        camera.warning,
+        usb?.state === 'ready' ? '' : 'This inspection has not been exported to USB: the files on the Jetson are the only downloaded copy.',
+      ].filter(Boolean).join(' '),
+      run: () => deleteInspection(r.request_id),
     });
     if (ok) { dialog.close(); document.dispatchEvent(new CustomEvent('inspections-changed')); }
   });
